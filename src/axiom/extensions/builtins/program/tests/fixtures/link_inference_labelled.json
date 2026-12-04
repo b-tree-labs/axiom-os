@@ -1,0 +1,4863 @@
+{
+"about": "A trimmed, public-safe copy of a hand-made labelled set (2026-11-30): program issue and pull request titles only, with repositories, people, deployments and domain words replaced consistently. All labelled pull requests plus 300 unlabelled ones; gold pairs are (work, item number).",
+"tracker_repo": "example-org/program-tracker",
+"lane_repos": {},
+"items": [
+{
+"n": 1,
+"title": "state domain Digital Twin Program (root)",
+"labels": [],
+"lane": null,
+"repos": []
+},
+{
+"n": 2,
+"title": "Lane: Model Simulation",
+"labels": [
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 3,
+"title": "Lane: particle Platform",
+"labels": [
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 4,
+"title": "Lane: AI",
+"labels": [
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 5,
+"title": "Lane: Progression Problems",
+"labels": [
+"lane:progression-problems"
+],
+"lane": "progression-problems",
+"repos": []
+},
+{
+"n": 6,
+"title": "Produce Journal Manuscript on core DT",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 7,
+"title": "Improve Reduced Order Model Digital Twin Credibility",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 8,
+"title": "Pulse Demonstration for VIP Tour",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 9,
+"title": "Calibration method demonstration epic (GitLab #348)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 10,
+"title": "Model improvements epic (GitLab #354)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 11,
+"title": "Complete core Progression Problems",
+"labels": [
+"epic",
+"in-progress",
+"lane:progression-problems"
+],
+"lane": "progression-problems",
+"repos": []
+},
+{
+"n": 12,
+"title": "Equipment installation epic (GitLab #433)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 13,
+"title": "Experiment Manager in use at the lab",
+"labels": [
+"epic",
+"in-progress",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 14,
+"title": "Controlled-environment code development epic (GitLab #456)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 15,
+"title": "One data acquisition framework feeding the platform from every site",
+"labels": [
+"epic",
+"in-progress",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 16,
+"title": "Control automation support epic (GitLab #458)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 17,
+"title": "Monitoring and notification framework epic (GitLab #459)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 18,
+"title": "Onboarding epic (GitLab #460)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 19,
+"title": "Identity and access epic (GitLab #463)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 20,
+"title": "domainbench and the tool-calling evaluation published as part of new NE journal article",
+"labels": [
+"epic",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 21,
+"title": "Model registry v1: models and ROM lineages registered behind one promotion gate",
+"labels": [
+"epic",
+"in-progress",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 22,
+"title": "Data platform storage migration epic (GitLab #482)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 23,
+"title": "One chat on every surface, answering from real data with citations",
+"labels": [
+"epic",
+"in-progress",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 24,
+"title": "The Model page in production: managed runs with recorded provenance",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 25,
+"title": "AI-assisted operations epic (GitLab #511)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 26,
+"title": "plant Ops Log in daily use on the signed journal",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 27,
+"title": "Epic: Experiment Manager, first working increment and the exposure logbook",
+"labels": [
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 28,
+"title": "Activity estimation pipeline epic (GitLab #514)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 29,
+"title": "Epic: Classroom and export controlled chat (scoping)",
+"labels": [
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 30,
+"title": "Medical species ROM: registry entry shape",
+"labels": [
+"epic",
+"lane:medical-species"
+],
+"lane": "medical-species",
+"repos": []
+},
+{
+"n": 31,
+"title": "ROM visualization widgets: substrate demo toward the viewer decision",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 32,
+"title": "Radiochemistry: AI onboarding, then the first agent-assisted analysis",
+"labels": [
+"epic",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 33,
+"title": "dt_tools composition framework milestone for the registry extension",
+"labels": [
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 34,
+"title": "Requirements item (GitLab #520)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 35,
+"title": "Molten salt progression problems: version tags and the first registry entry (scope confirm)",
+"labels": [
+"lane:progression-problems"
+],
+"lane": "progression-problems",
+"repos": []
+},
+{
+"n": 36,
+"title": "Research item (GitLab #529)",
+"labels": [
+"epic",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 37,
+"title": "CLERK keeps the program tracker current from evidence",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 38,
+"title": "particle Platform",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 39,
+"title": "Facility monitoring epic (GitLab #533)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 40,
+"title": "Calibration automation epic (GitLab #538)",
+"labels": [
+"epic",
+"in-progress",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 41,
+"title": "Physics shadow rehosted and running nightly",
+"labels": [
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 42,
+"title": "lab site data collected and documented",
+"labels": [
+"epic",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 43,
+"title": "Research partnerships and funding",
+"labels": [
+"epic",
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 44,
+"title": "Research staff onboarding and training",
+"labels": [
+"epic",
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 45,
+"title": "Cybersecurity research for the twin",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 46,
+"title": "lab instrumentation documented, planned, purchased and refurbished",
+"labels": [
+"epic",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 47,
+"title": "plant physics experiments and validation",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 48,
+"title": "species inventory and depletion computed and validated",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 49,
+"title": "DT website (legacy) upkeep",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 50,
+"title": "Reconcile lab_core_dt and uni-core-twin",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 51,
+"title": "Research planning item (GitLab #16)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 52,
+"title": "Physics analysis item (GitLab #33)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 53,
+"title": "Instrumentation documentation item (GitLab #77)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 54,
+"title": "species inventory analysis item (GitLab #87)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 55,
+"title": "Have a meeting with lab-i to discuss core DT collaborations",
+"labels": [
+"non-code",
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 56,
+"title": "species inventory analysis item (GitLab #213)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 57,
+"title": "Serial data curation / restoration",
+"labels": [
+"non-code",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 58,
+"title": "Talk with partner-u about potential collaboration",
+"labels": [
+"non-code",
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 59,
+"title": "Talk with ORNL about potential collaborations",
+"labels": [
+"non-code",
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 60,
+"title": "Write journal paper on core Progression Problem Specifications",
+"labels": [
+"non-code",
+"lane:progression-problems"
+],
+"lane": "progression-problems",
+"repos": []
+},
+{
+"n": 61,
+"title": "Instrumentation operations planning item (GitLab #279)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 62,
+"title": "Measurement analysis item (GitLab #288)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 63,
+"title": "Instrumentation purchasing item (GitLab #291)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 64,
+"title": "Facility documentation item (GitLab #305)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 65,
+"title": "Measurement analysis item (GitLab #306)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 66,
+"title": "Identify Manuscript Missing Sections/Data",
+"labels": [
+"non-code",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 67,
+"title": "Complete Journal Manuscript Draft",
+"labels": [
+"non-code",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 68,
+"title": "Circulate Manuscript Draft to Co-authors",
+"labels": [
+"non-code",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 69,
+"title": "Demonstration analysis item (GitLab #339)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 70,
+"title": "Demonstration simulation item (GitLab #342)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 71,
+"title": "Demonstration simulation item (GitLab #343)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 72,
+"title": "Storyboard Pulse Demo",
+"labels": [
+"non-code",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 73,
+"title": "Experiment analysis item (GitLab #357)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 74,
+"title": "Instrumentation refurbishment item (GitLab #361)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 75,
+"title": "Facility monitoring item (GitLab #407)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 76,
+"title": "Facility documentation item (GitLab #410)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 77,
+"title": "Installation task (GitLab #434)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 78,
+"title": "Installation task (GitLab #435)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 79,
+"title": "Installation approval task (GitLab #436)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 80,
+"title": "Installation task (GitLab #438)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 81,
+"title": "Installation task (GitLab #440)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 82,
+"title": "Installation test task (GitLab #441)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 83,
+"title": "Installation test task (GitLab #442)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 84,
+"title": "Cherenkov Project Takeover",
+"labels": [
+"non-code",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 85,
+"title": "Research handover item (GitLab #446)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 86,
+"title": "Research handover item (GitLab #447)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 87,
+"title": "Researcher task list (GitLab #449)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 88,
+"title": "Paper writing item (GitLab #451)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 89,
+"title": "Physics modeling item (GitLab #473)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 90,
+"title": "Physics modeling item (GitLab #474)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 91,
+"title": "Cybersecurity research item (GitLab #476)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 92,
+"title": "Cybersecurity research item (GitLab #477)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 93,
+"title": "Cybersecurity research item (GitLab #478)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 94,
+"title": "Get facility data for Person",
+"labels": [
+"non-code",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 95,
+"title": "Data harvest item (GitLab #491)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 96,
+"title": "Facility monitoring item (GitLab #535)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 97,
+"title": "Calibration study item (GitLab #540)",
+"labels": [
+"non-code",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 98,
+"title": "Rad Training",
+"labels": [
+"non-code",
+"in-progress",
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 99,
+"title": "Experiment item (GitLab #606)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 100,
+"title": "species inventory validation item (GitLab #620)",
+"labels": [
+"non-code",
+"in-progress",
+"controlled-details",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 101,
+"title": "Program: lab core Digital Twin",
+"labels": [
+"epic"
+],
+"lane": null,
+"repos": []
+},
+{
+"n": 102,
+"title": "Program: Flow Loop Digital Twins",
+"labels": [
+"epic"
+],
+"lane": null,
+"repos": []
+},
+{
+"n": 103,
+"title": "Lane: Medical species Modeling",
+"labels": [
+"lane:medical-species"
+],
+"lane": "medical-species",
+"repos": []
+},
+{
+"n": 104,
+"title": "Lane: lab Instrumentation and Operations Support",
+"labels": [
+"lane:lab-instrumentation"
+],
+"lane": "lab-instrumentation",
+"repos": []
+},
+{
+"n": 105,
+"title": "Flow loop data flows from site-a, site-b and site-c into one platform",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 106,
+"title": "site-a and site-b loops are live and sending production data",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": [
+"example-org/repo-02",
+"example-org/repo-21"
+]
+},
+{
+"n": 107,
+"title": "site-c loop validates an independent site: its data viewable and workable on the platform",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": [
+"example-org/repo-24"
+]
+},
+{
+"n": 108,
+"title": "Realtime ROM inference and edge monitoring at the flow loops",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": [
+"example-org/repo-11",
+"example-org/repo-21",
+"example-org/repo-24"
+]
+},
+{
+"n": 109,
+"title": "Data-driven reduced-order models of the flow loops (POD, DMD, GPR)",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": [
+"example-org/repo-13"
+]
+},
+{
+"n": 110,
+"title": "Coupled CFD and system-code models of the loops, benchmarked to measurements",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": [
+"example-org/repo-13"
+]
+},
+{
+"n": 111,
+"title": "SyTH and FlowForge system thermal-hydraulics solver maturity, including MSR",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": [
+"example-org/repo-22"
+]
+},
+{
+"n": 112,
+"title": "loop-x natural-circulation loop experiments and analysis",
+"labels": [
+"epic",
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": [
+"example-org/repo-21"
+]
+},
+{
+"n": 113,
+"title": "Physics shadow runs as a particle job",
+"labels": [
+"lane:model-simulation"
+],
+"lane": "model-simulation",
+"repos": []
+},
+{
+"n": 114,
+"title": "Smoothing rod operator HMI as a particle extension",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 115,
+"title": "Lane: Program Operations",
+"labels": [
+"lane:program-operations"
+],
+"lane": "program-operations",
+"repos": []
+},
+{
+"n": 116,
+"title": "One data door: every value served with its provenance, consumers read gold",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 117,
+"title": "Signed journal: the attested record behind every logbook",
+"labels": [
+"epic",
+"lane:platform"
+],
+"lane": "platform",
+"repos": []
+},
+{
+"n": 118,
+"title": "Scenario simulation: an advisory decision aid for the control room",
+"labels": [
+"epic",
+"lane:ai"
+],
+"lane": "ai",
+"repos": []
+},
+{
+"n": 120,
+"title": "RIVET: needs benjaminbooth",
+"labels": [],
+"lane": null,
+"repos": []
+}
+],
+"prs": [
+{
+"repo": "example-org/repo-02",
+"number": 5,
+"state": "merged",
+"title": "The emitter continues site-a.epics: a live EPICS source, no simulator by default"
+},
+{
+"repo": "example-org/repo-02",
+"number": 7,
+"state": "merged",
+"title": "The site's data kit: conform the Box archive exports to silver"
+},
+{
+"repo": "example-org/repo-02",
+"number": 11,
+"state": "merged",
+"title": "ci: guide-build tests run in CI against the released particle-os[guide]"
+},
+{
+"repo": "example-org/repo-02",
+"number": 12,
+"state": "merged",
+"title": "deploy: move the node bundle, preflight, workflow and consistency test here from particle"
+},
+{
+"repo": "example-org/repo-02",
+"number": 19,
+"state": "merged",
+"title": "docs(guide): exporter computer, site-a's own Box app, and buffer sizing (section 16)"
+},
+{
+"repo": "example-org/repo-02",
+"number": 20,
+"state": "merged",
+"title": "deploy: site-a's production node on k3d with the node chart; section 16 rewritten for the Dell"
+},
+{
+"repo": "example-org/repo-02",
+"number": 25,
+"state": "merged",
+"title": "chore(rivet): install the shared RIVET action (tiered fixer, landing on)"
+},
+{
+"repo": "example-org/repo-05",
+"number": 4,
+"state": "merged",
+"title": "chore(rivet): install the shared RIVET action (tiered fixer, landing on)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 995,
+"state": "merged",
+"title": "ADR-129: gold to the app store is a contract, not a join"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1061,
+"state": "merged",
+"title": "Placeholder identifiers are racing drivers, not institutions (rebase of #957)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1063,
+"state": "merged",
+"title": "feat(attest): logbook rename (ADR-150) + fields, roles, readings, runs, missed-entry alarm"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1084,
+"state": "merged",
+"title": "fix(setup): connections are offered as a few groups, not marched through"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1085,
+"state": "merged",
+"title": "fix(mcp): the tool listing fits the terminal it is read in"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1086,
+"state": "merged",
+"title": "feat(gate): invitations \u2014 somebody mints their own key, nobody mints it for them"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1087,
+"state": "merged",
+"title": "feat(secrets): the index the sweep compares against, plus a dispatch ratchet"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1089,
+"state": "merged",
+"title": "fix(publish): the mirror carries the notes a user is told to read"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1094,
+"state": "merged",
+"title": "feat(infra): watch a Postgres store after it is installed, not only at install"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1099,
+"state": "merged",
+"title": "fix(daq): accept the pre-0.62 stream= keyword instead of crashing the producer"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1102,
+"state": "merged",
+"title": "scidisplay: the chart renderer the site's chart surface draws with"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1103,
+"state": "merged",
+"title": "docs: governed interaction \u2014 master spec, regimes (ADR-158), verified purge (ADR-159), immutable policy tier (ADR-160), two PRDs"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1116,
+"state": "merged",
+"title": "feat(program): phase 1 \u2014 the program-tracking extension (status, render, validate)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1118,
+"state": "merged",
+"title": "feat(serving): the cheap answer is the enforced answer (ADR-157 Phase 3)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1124,
+"state": "merged",
+"title": "feat(program): phase 2 \u2014 MCP + HTTP projection of the reads, drift scope"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1126,
+"state": "merged",
+"title": "test: secret-not-stored checks parse the token instead of taking the last \"_\" segment"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1129,
+"state": "merged",
+"title": "program: phase 4 \u2014 live GitLab/GitHub capture feeders on the watcher primitive"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1132,
+"state": "merged",
+"title": "Local nodes that work: axi dev up, chat that answers, sign-in that signs in"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1137,
+"state": "merged",
+"title": "docs: chat states where every answer came from and enforces where it may go (ADR-168)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1150,
+"state": "merged",
+"title": "Export control is enforced at the code, not read from result text (ADR-175)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1157,
+"state": "merged",
+"title": "feat: every runtime store is Postgres; the last SQLite fallbacks are gone (ADR-174)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1164,
+"state": "merged",
+"title": "A credential bound to a tenant site reads only that site"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1175,
+"state": "merged",
+"title": "ADR-164 (proposed): a node declares its functions, and the installer installs exactly those"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1176,
+"state": "merged",
+"title": "Creator blockers: install is discovered, lint names unexposed MCP tools, a runnable alerting template, data in --help"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1178,
+"state": "merged",
+"title": "feat(data): an ingest edge lands what producers push and the owning node pulls it (ADR-177)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1180,
+"state": "merged",
+"title": "The vault keeps values in Windows Credential Manager"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1188,
+"state": "merged",
+"title": "docs: align specs, PRDs, ADR-131/106 and the glossary to the local-medallion design (ADR-180)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1199,
+"state": "merged",
+"title": "A site declares its agent policy; under none nothing runs an agent or calls a language model; generated 'What runs on this machine'"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1207,
+"state": "merged",
+"title": "One ingest-edge deploy package: Docker + one nginx block, operator-owned partner config, no-root variant"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1211,
+"state": "merged",
+"title": "W8: each function's health on a node; each partner site's health, alerts and attributed uptime at uni"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1212,
+"state": "merged",
+"title": "feat(data): a cutover gate that waits for two copies of silver to agree"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1218,
+"state": "merged",
+"title": "Maintenance results survive a half-failed pass; its unit tests now run in CI"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1227,
+"state": "merged",
+"title": "A conform pass that loses its database or fills its disk resumes exactly once"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1234,
+"state": "merged",
+"title": "test: CI collects src/axiom infra, webauth, memory and llm (C-84)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1237,
+"state": "merged",
+"title": "ci: a run on main is never cancelled, so every merge commit has a result"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1241,
+"state": "merged",
+"title": "fix(deploy): the migration guard reads upgrade() as code, not as lines"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1263,
+"state": "merged",
+"title": "fix(chart): the archive role's intake gets 768Mi; at 384Mi a backfill OOM-killed it 16 times"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1264,
+"state": "merged",
+"title": "fix(infra): the Compose front follows a slot that restarts on a new address"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1265,
+"state": "merged",
+"title": "fix(daq): a wrong intake address (404) holds the readings, never dead-letters them (for Person's review)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1274,
+"state": "merged",
+"title": "ci: run 3.13 on every merge and keep 3.11/3.12 on a nightly that fails loudly"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1281,
+"state": "merged",
+"title": "ci: runner re-pin policy, quarterly runner-image watch, grouped weekly Dependabot (actions)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1287,
+"state": "merged",
+"title": "feat(data): a time-series table is declared once and its storage follows (ADR-189)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1289,
+"state": "merged",
+"title": "feat(data): adopt a populated plain table into the time-series contract in place (ADR-189 D5)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1307,
+"state": "merged",
+"title": "chat: a conversation names itself from its substance, and keeps a name a person gave it"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1312,
+"state": "merged",
+"title": "kit-scaffold and kit-sample: one more contribution, and your own data"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1325,
+"state": "merged",
+"title": "feat(data): PLINTH watches an unattended adoption copy and raises faults attributed to us"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1326,
+"state": "merged",
+"title": "release 0.70.0: unattended time-series adoption, state and vault backups, skill chaining, a chat command set"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1332,
+"state": "merged",
+"title": "fix(webauth): a keys file keeps the mode its operator gave it, and a permissions fix is seen"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1347,
+"state": "merged",
+"title": "adopt-timeseries: refuse a partition; prove readers land on the new table before the swap commits"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1356,
+"state": "merged",
+"title": "fix(switch): a reload or stop during the first copy's startup is not lost"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1359,
+"state": "merged",
+"title": "docs(onboarding): reconcile access PRD, lifecycle and master plan with shipped 0.70.1"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1361,
+"state": "merged",
+"title": "feat(data): the adoption swap, rollback and drop run on the switch runner (ADR-197 P1b)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1366,
+"state": "merged",
+"title": "ADR-199 (one door; telemetry is a view over data) and ADR-200 (value classes; feed handles) + audit"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1372,
+"state": "merged",
+"title": "feat(data): partner nodes use the owner's Box OAuth app: forward --box-app and axi data box-login"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1375,
+"state": "merged",
+"title": "feat(aeos): toolkit and library for the three most active extensions"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1379,
+"state": "merged",
+"title": "Mirror security: public-issue closure, Semgrep, and pip-audit"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1387,
+"state": "merged",
+"title": "feat(release): webhook handoff, opt-in auto-approval, and claim labels"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1388,
+"state": "merged",
+"title": "ci: keep testmon selection on when addopts carries -m"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1390,
+"state": "merged",
+"title": "feat(release): turn the RIVET lander on in warn-only mode"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1393,
+"state": "merged",
+"title": "fix(release): report a draft before asking the fixer"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1399,
+"state": "merged",
+"title": "release: 0.70.6"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1407,
+"state": "merged",
+"title": "docs(guides): contributor quickstart for Axiom"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1411,
+"state": "merged",
+"title": "feat(chat,rag,http): chat follows the site binding and says where it answers from"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1417,
+"state": "merged",
+"title": "ci: keep the testmon map fresh and decide pull-request selection in one place"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1418,
+"state": "merged",
+"title": "RIVET CI health: detect, fix and prevent Actions waste"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1420,
+"state": "merged",
+"title": "feat(release): RIVET escape rate and red-main culprit"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1421,
+"state": "merged",
+"title": "fix(deps): revert the pip-root bump that turned main red"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1432,
+"state": "merged",
+"title": "release: 0.70.10"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1446,
+"state": "merged",
+"title": "feat(scidisplay): a figure source that draws from a node's gold"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1450,
+"state": "merged",
+"title": "fix(update): upgrade with the tool that installed the package; --check reports newer releases"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1451,
+"state": "merged",
+"title": "release: 0.70.14"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1459,
+"state": "merged",
+"title": "feat(data): conforming expectations, starting with sentinel"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1460,
+"state": "merged",
+"title": "docs(adr): ADR-209 every installation is a site (draft, for review)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1476,
+"state": "merged",
+"title": "fix(retention): archive and retention include a collector's rows file"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1480,
+"state": "merged",
+"title": "docs(adr): ADR-211 the agent-activity verb is Control (provisional); supersedes ADR-137"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1481,
+"state": "merged",
+"title": "Library: uploads land in bronze, file in the catalog and index into retrieval, scoped by site and visibility"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1484,
+"state": "merged",
+"title": "Chat dual drive: the web app's screen in the prompt, chat that changes it, and honest bound answers"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1487,
+"state": "merged",
+"title": "Library: upload is a composable extraction pipeline (ADR-213), with the Data Book and contributable previews"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1489,
+"state": "merged",
+"title": "test(medallion): exempt the library upload store from the tier-name guard"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1496,
+"state": "merged",
+"title": "fix(gate): invite prints its code; invitations can be listed and revoked"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1500,
+"state": "merged",
+"title": "KEEP's vault: one component, one noun (axi vault), one credential index (ADR-218)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1518,
+"state": "merged",
+"title": "ci: heavy jobs to the GCP spot runners behind CI_RUNNER; node chart runs heavy only when it must"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1526,
+"state": "merged",
+"title": "release: 0.70.18"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1527,
+"state": "merged",
+"title": "First hour: persona roles with a release check (item 7); the node says which client it needs (item 9)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1529,
+"state": "merged",
+"title": "setup: one command to get a computer ready, and browser sign-in with the key straight into the vault"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1530,
+"state": "merged",
+"title": "fix: two first-hour failures a product's onboarding guide found when run as written"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1532,
+"state": "merged",
+"title": "feat(cli): a command line you can explore: live Tab values, explore, next steps"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1535,
+"state": "merged",
+"title": "feat(chat,charts): MVP W8/W9: chat and chart on gold, quality marks"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1537,
+"state": "merged",
+"title": "feat(app): the web app's three variants, realms, isolation and the flag variant layer (W6)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1539,
+"state": "merged",
+"title": "fix: doctor agrees with setup on a set-up laptop; PEP 440 version check; setup's vault honours overrides and leaves other homes' vaults alone (0.70.20)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1545,
+"state": "merged",
+"title": "fix(app): axi app is reachable on a node with particle-os installed (one noun, one registration)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1549,
+"state": "merged",
+"title": "feat(account,needs-you,schedule): Account and site Settings, the change log on the audit chain, Needs you, the agenda (MVP W15, W16)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1553,
+"state": "merged",
+"title": "fix(ci): the federation harness builds its node image once per topology"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1556,
+"state": "merged",
+"title": "The alignment check's example model name is nobody's deployment"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1586,
+"state": "merged",
+"title": "build(deps): bump the npm-webgate group in /src/axiom/extensions/builtins/webgate/frontend with 3 updates"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1588,
+"state": "merged",
+"title": "build(deps-dev): update hatchling requirement from <1.27 to <1.34 in the pip-root group"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1611,
+"state": "merged",
+"title": "feat(governance): mint a per-call scoped capability instead of the wildcard test token"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1632,
+"state": "merged",
+"title": "docs(prd): skill chaining must prove use and value"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1635,
+"state": "merged",
+"title": "fix(data): the deposits backfill names its ADR-128 allowance"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1638,
+"state": "merged",
+"title": "fix(docker): force-removing a container takes its anonymous volumes with it"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1641,
+"state": "merged",
+"title": "fix(test): attest's database tests run in CI"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1653,
+"state": "merged",
+"title": "ci: main always reaches a verdict; logbook tests go to the builder"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1658,
+"state": "merged",
+"title": "docs: regenerate the skill-chaining report (fixes red main)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1663,
+"state": "merged",
+"title": "docs(adr-163): the journal references signed logbook entries"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1665,
+"state": "merged",
+"title": "feat(program): CLERK tracks a program from GitHub across many repositories"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1666,
+"state": "merged",
+"title": "release: 0.70.29"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1678,
+"state": "merged",
+"title": "An unknown source never stops an edge pull"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1687,
+"state": "merged",
+"title": "fix(llm): an open port is not a model server"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1688,
+"state": "merged",
+"title": "fix(chat): the web chat acts as the session's handle, not its raw subject"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1692,
+"state": "merged",
+"title": "CLERK: mirrors via RIVET, two-way links, link proposals, one writer, unscheduled items"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1697,
+"state": "merged",
+"title": "fix(rag): open the retrieval store read-only on serving paths"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1705,
+"state": "merged",
+"title": "feat(attest): an example log anyone can copy (logbook unit F2)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1706,
+"state": "merged",
+"title": "feat(ext): a logbook template for ext init and a logbook check in ext doctor (logbook unit F3)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1721,
+"state": "merged",
+"title": "release: 0.70.31"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1723,
+"state": "merged",
+"title": "feat(attest): supplement a signed entry, and the entry-action mechanism (logbook unit L2)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1729,
+"state": "merged",
+"title": "feat(journal): one append-only index of what happened on a node, in lanes (logbook unit J1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1733,
+"state": "merged",
+"title": "feat(notifications): alerts written for a person, HTML email, a recognisable sender (ADR-249 phase 2)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1734,
+"state": "merged",
+"title": "feat(notifications): one path: a notification with a cause becomes an incident (ADR-249, ADR-252)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1754,
+"state": "merged",
+"title": "feat(program): CLERK schedules its own sync and fights program entropy"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1755,
+"state": "merged",
+"title": "fix(data): edge logins name no storage vendor and hardcode no CLI name (red main)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1773,
+"state": "merged",
+"title": "feat(attest): co-signature with a fresh sign-in and separation of duties (logbook unit L4)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1776,
+"state": "merged",
+"title": "fix(webapp): the relation check asks the inspector instead of building SQL from a name"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1784,
+"state": "merged",
+"title": "release: 0.70.32"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1787,
+"state": "merged",
+"title": "feat(release): RIVET lessons from the landing night: head-run truth, explicit success, a release lock, flake re-runs (#1782 A, B, D, E)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1824,
+"state": "merged",
+"title": "test(journal): LB-J1-A1 matches whole tokens (fixes red main)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1828,
+"state": "merged",
+"title": "fix(chart): bounded figure queries and non-blocking data lanes (#1827)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1831,
+"state": "merged",
+"title": "feat(instrument): the instrument noun and its kind registry (ADR-256, INS-001..011, INS-P1..P3)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1832,
+"state": "merged",
+"title": "feat(dev): dev up and dev status say what is running (#1716, first slice)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1834,
+"state": "merged",
+"title": "feat(video): phase 2 triggers: motion, the event ledger, reload and `instrument video events` (VID-010..015)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1835,
+"state": "merged",
+"title": "fix(infra): a process keeps its identity when the wall clock is corrected"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1838,
+"state": "merged",
+"title": "test(video): wait for the trigger's first frame, not only its build"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1840,
+"state": "merged",
+"title": "release: 0.70.33"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1841,
+"state": "merged",
+"title": "docs: short sentences to start work, and standing defaults nobody has to ask for"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1846,
+"state": "merged",
+"title": "fix: an unreachable sign-in provider never opens the node; pgvector is a core dependency (#1842, #1843)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1847,
+"state": "merged",
+"title": "feat(attest): seal a period with a summary, open items and the chain head (logbook unit L5)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1850,
+"state": "merged",
+"title": "feat(attest): the approval gate signs in an approvals log, and @gate:auto goes (logbook unit X3)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1854,
+"state": "merged",
+"title": "feat(attest): read-only logs, and logs a person may not read are absent (logbook unit W1-A9)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1860,
+"state": "merged",
+"title": "feat(attest): export a log as JSON Lines, text and CSV, with filters, forms and an evidence package (logbook unit L6, Axiom half)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1866,
+"state": "merged",
+"title": "feat(attest): the action ledger links to the signed decision, and GUARD owns the log skills (logbook unit X4)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1868,
+"state": "merged",
+"title": "feat(attest): missed checks and waiting co-signatures in the oversight brief and in Needs you (logbook unit X1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1869,
+"state": "merged",
+"title": "docs(working): design note for logbook unit J3c, Tail in chat (for review)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1871,
+"state": "merged",
+"title": "docs(design, prds): DC-17 simple by default, and the Control page as approved by the owner on 2026-11-12"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1890,
+"state": "merged",
+"title": "docs(prds, design): creating an agent from the catalog of agent types; the activity glyph set (approved 2026-11-12)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1893,
+"state": "merged",
+"title": "fix(webapp): declare the Team role-grant routes as governing (R1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1901,
+"state": "merged",
+"title": "docs(prd): chat and agents (approved 2026-11-12; hold: one Timeline in review)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1905,
+"state": "merged",
+"title": "docs: fleet flags live on the site node and a console coordinates sites (ADR-260); the app keeps the person's own view"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1906,
+"state": "merged",
+"title": "feat(flags): two command nouns over one registry: features for what a node runs, flags for feature flags"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1913,
+"state": "merged",
+"title": "feat(roles): the operator role is site-admin; admin shows as Access admin"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1916,
+"state": "merged",
+"title": "docs(design): link each design's write-up, gallery and prototype; the repositories are the source"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1921,
+"state": "merged",
+"title": "feat(journal): the Timeline's Mine and by-agent filters, server side (TL1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1929,
+"state": "merged",
+"title": "attest: an extension's logbook inputs at node start; the prompt says what it cannot sign (#1799, part of #1669)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1942,
+"state": "merged",
+"title": "feat(loop): feedback from people and agents, grouped by cause; roll back by default (loop phase 5)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1950,
+"state": "merged",
+"title": "fix(features): the test world owns the recipient preference store (#1940)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1966,
+"state": "merged",
+"title": "attest: a declared, exact unit conversion keeps the reading as entered and shows the converted value (#1801)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1989,
+"state": "merged",
+"title": "fix(attest): the imports tool says it is not the harness's own /import (red main)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1998,
+"state": "merged",
+"title": "fix(dev): a dev node's Library is the lane's, even when the machine is bound (#1959)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 1999,
+"state": "merged",
+"title": "feat(library): Tidy up proposes a reorganisation and applies only what the person accepts (parity F26)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2015,
+"state": "merged",
+"title": "R1b3: service wiring fails loudly (#1693 #1267 #1268 #967)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2016,
+"state": "merged",
+"title": "feat(attest): reject a held action at once, without the confirm card (held card D1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2018,
+"state": "merged",
+"title": "feat(access): the sharing record and the one decision point (ADR-263, stage 1 of 4)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2021,
+"state": "merged",
+"title": "fix(library): every verb asks the one decision point; closes #1952 (ADR-263, stage 1 of 4)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2024,
+"state": "merged",
+"title": "feat(library): share, access, transfer and request access on every surface (ADR-263, stage 1 of 4)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2048,
+"state": "merged",
+"title": "chore(library): declare the [extension.mcp] block (AEOS070)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2071,
+"state": "merged",
+"title": "fix(data): connector documents extract through the extractor registry"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2072,
+"state": "merged",
+"title": "fix(rag): retrieval serves each corpus's active generation (reland of #2066, CLI layout fixed)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2075,
+"state": "merged",
+"title": "fix(state): one settings store, .axi, for every CLI name; state reconcile (#2010)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2082,
+"state": "merged",
+"title": "fix(data): declare data.relabel as destructive (main red)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2088,
+"state": "merged",
+"title": "feat(library): Shared with me lists the folders shared with you"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2095,
+"state": "merged",
+"title": "fix(rag): a corpus generation declares its embedding model once; writes and queries are held to it (P0.2)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2120,
+"state": "merged",
+"title": "docs(adr-265): everything the system learns is an observation; sensing and signals are two families of one path"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2170,
+"state": "merged",
+"title": "fix(data-platform): a test database starts on a port docker chooses, and a refused start says why"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2181,
+"state": "merged",
+"title": "feat(log): LS-1 scale fixture, budgets as data and the nightly scale job (#1780)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2190,
+"state": "merged",
+"title": "feat(log): the intervals report carries a consumer's label for each interval (#1802)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2199,
+"state": "merged",
+"title": "feat(attest): log export streams, first bytes under 1 s, bounded memory (#2182)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2204,
+"state": "merged",
+"title": "feat(log): summary-first retrieval over archived periods (LD-8, #1765)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2205,
+"state": "merged",
+"title": "feat(log): retention enforced with signed tombstones (LD-6, #1763)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2215,
+"state": "merged",
+"title": "TIDY: Actions storage hygiene + CI artifact retention"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2217,
+"state": "merged",
+"title": "docs(prd): agent chat hub, core Axiom feature"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2233,
+"state": "merged",
+"title": "fix(release): the cheap guards include the skill-declaration lint and artifact retention"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2234,
+"state": "merged",
+"title": "fix(release): RIVET tells CI that never ran from CI still running, and claims only what it acts on"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2242,
+"state": "merged",
+"title": "feat(attest): time-boxed reviewer grants, signed reviews, review coverage (#1817)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2245,
+"state": "merged",
+"title": "test(attest): F1 lists attest.reviews_coverage (red main after #2242)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2249,
+"state": "merged",
+"title": "feat(release): pull requests held for a person are in their Needs you (#2246)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2257,
+"state": "merged",
+"title": "fix(rivet): land when CI finishes, and with the token that starts main's CI"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2260,
+"state": "merged",
+"title": "feat(rivet): warn, then close, a pull request nobody has touched"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2273,
+"state": "merged",
+"title": "fix(mirror): the runs and workspaces figure's generator script is private-only too"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2279,
+"state": "merged",
+"title": "feat(observation): one reading envelope and one uncertainty renderer (ADR-265 step 5, part 1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2280,
+"state": "merged",
+"title": "docs(readings): ADR-275, PRD and spec for the readings instrument kind"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2283,
+"state": "merged",
+"title": "feat(rivet): the public rivet-land-v1 tag follows the mirror"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2284,
+"state": "merged",
+"title": "fix(rag): the SQLite store opens from several threads without 'database is locked'"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2286,
+"state": "merged",
+"title": "fix(rivet): the note on a pull request tells the truth, stays current, and links to the exact page"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2299,
+"state": "merged",
+"title": "ci(deps): npm audit checks every JavaScript lockfile"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2309,
+"state": "merged",
+"title": "fix(release): axi release check counts only what ran, and a check that cannot run fails the gate"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2361,
+"state": "merged",
+"title": "feat(attest): one spelling for a signing role (O1)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2362,
+"state": "merged",
+"title": "feat(data): gold serves readings as gold.readings, beside the old views (ADR-265 step 1, expand)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2367,
+"state": "merged",
+"title": "docs(settings): ADR-284 proposed, a site keeps its decisions in one settings file"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2377,
+"state": "merged",
+"title": "fix(axiom-tests): a manifest tool may declare the capabilities it requires"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2384,
+"state": "merged",
+"title": "docs: RIVET PRD, ADR-285 (Proposed) and the 2026-11-24 industry study"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2415,
+"state": "merged",
+"title": "fix(video): a status code is read from what ffmpeg said, not from the source's address"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2436,
+"state": "merged",
+"title": "RIVET C1: safety rails (#2410, #2354, #2238, #2037, #2341)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2448,
+"state": "merged",
+"title": "docs(adr): ADR-287 (a control-zone machine installs the core alone) and ADR-288 (a bound install can be brought to match its node)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2451,
+"state": "merged",
+"title": "ADR-265 step 1: route every silver reading writer through one name, and guard it"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2455,
+"state": "merged",
+"title": "Log: a log is plain unless it declares it is signed (ADR-288)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2477,
+"state": "merged",
+"title": "ci(semgrep): diff-aware PR scan; docs-only PRs skip it; main unchanged"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2478,
+"state": "merged",
+"title": "Log: seal, archive and delete a plain log as acts signed by the accountable actor (ADR-290 D8)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2481,
+"state": "merged",
+"title": "release: 0.70.49"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2484,
+"state": "merged",
+"title": "ci(rivet-land): the unchanged window defaults to 6 hours (r2)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2503,
+"state": "merged",
+"title": "test(attest): the F1 surface snapshot knows attest.archival_tick (ADR-290 D8)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2508,
+"state": "merged",
+"title": "fix(routing): the export-control classifier keeps its model loaded and warms it at start"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2511,
+"state": "merged",
+"title": "feat(llm): one affinity key per session and entry reaches the hop that keeps the cache (RS-P9)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2527,
+"state": "merged",
+"title": "fix(release): RIVET lands what it calls Ready (force guard refused gh -f)"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2540,
+"state": "merged",
+"title": "feat(notifications,data): detectors name a cause and state their impact, so a standing condition is told once"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2541,
+"state": "merged",
+"title": "docs(adr): ADR-293 local-only mode is declared, a failed classifier routes local, the classifier holds"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2546,
+"state": "merged",
+"title": "release: 0.70.52"
+},
+{
+"repo": "example-org/repo-08",
+"number": 2547,
+"state": "merged",
+"title": "feat(routing): local-only mode, a classifier that fails closed, and a hold instead of a reroute"
+},
+{
+"repo": "example-org/repo-10",
+"number": 57,
+"state": "merged",
+"title": "Fix solver-m HexLattice placement for 'x'-oriented lattices"
+},
+{
+"repo": "example-org/repo-10",
+"number": 58,
+"state": "merged",
+"title": "core PNT / 3EL Additions"
+},
+{
+"repo": "example-org/repo-10",
+"number": 60,
+"state": "merged",
+"title": "3el improvements"
+},
+{
+"repo": "example-org/repo-10",
+"number": 61,
+"state": "merged",
+"title": "modified 3el solver-m builder improvements"
+},
+{
+"repo": "example-org/repo-10",
+"number": 62,
+"state": "merged",
+"title": "Core element defaults"
+},
+{
+"repo": "example-org/repo-11",
+"number": 45,
+"state": "merged",
+"title": "ChainedCsvSource, and lab-specific readers moved out to lab_core_dt"
+},
+{
+"repo": "example-org/repo-11",
+"number": 46,
+"state": "merged",
+"title": "Checkpoint a twin to HDF5, and restart from the file"
+},
+{
+"repo": "example-org/repo-11",
+"number": 55,
+"state": "merged",
+"title": "PredictionParameter: one feature of a trained model, as a parameter"
+},
+{
+"repo": "example-org/repo-12",
+"number": 101,
+"state": "merged",
+"title": "Adds time functionals to FF so they get unit converted"
+},
+{
+"repo": "example-org/repo-12",
+"number": 102,
+"state": "merged",
+"title": "Unit conversion equations"
+},
+{
+"repo": "example-org/repo-12",
+"number": 103,
+"state": "open",
+"title": "Changed volume averaging method"
+},
+{
+"repo": "example-org/repo-13",
+"number": 31,
+"state": "merged",
+"title": "Merge wesley/truncate-rank-relative into main"
+},
+{
+"repo": "example-org/repo-13",
+"number": 32,
+"state": "merged",
+"title": "Wesley/bopdmd decompose"
+},
+{
+"repo": "example-org/repo-13",
+"number": 33,
+"state": "merged",
+"title": "Wesley/bopdmd ensemble forecast"
+},
+{
+"repo": "example-org/repo-13",
+"number": 35,
+"state": "merged",
+"title": "Wesley/bopdmd elbow example"
+},
+{
+"repo": "example-org/repo-14",
+"number": 52,
+"state": "merged",
+"title": "Make nx/ny count columns/rows for Module, Lattice and Core"
+},
+{
+"repo": "example-org/repo-14",
+"number": 84,
+"state": "closed",
+"title": "Overlay keeps material instances it does not replace (#81)"
+},
+{
+"repo": "example-org/repo-14",
+"number": 85,
+"state": "merged",
+"title": "Optional material names (#57)"
+},
+{
+"repo": "example-org/repo-14",
+"number": 87,
+"state": "merged",
+"title": "Comments on materials (#58)"
+},
+{
+"repo": "example-org/repo-14",
+"number": 92,
+"state": "merged",
+"title": "Check solver-m's 256-character line limit when writing (#86)"
+},
+{
+"repo": "example-org/repo-14",
+"number": 100,
+"state": "merged",
+"title": "Remove line length validation and filtering"
+},
+{
+"repo": "example-org/repo-14",
+"number": 104,
+"state": "merged",
+"title": "fixed logic for _set_regions_inside_bounds for GCYL"
+},
+{
+"repo": "example-org/repo-15",
+"number": 45,
+"state": "merged",
+"title": "Steady core from the predicted cross-section set: poisons, and the reg rod searched to critical"
+},
+{
+"repo": "example-org/repo-15",
+"number": 46,
+"state": "merged",
+"title": "Pod tier: pin-flux reconstruction on top of the steady core"
+},
+{
+"repo": "example-org/repo-15",
+"number": 47,
+"state": "merged",
+"title": "Experiment manager: activation and flux monitors, stackable, driven by an event log"
+},
+{
+"repo": "example-org/repo-15",
+"number": 48,
+"state": "merged",
+"title": "Experiment reporting: user-defined views, composed with dt_tools' reporters"
+},
+{
+"repo": "example-org/repo-15",
+"number": 49,
+"state": "merged",
+"title": "Kinetics twin: point kinetics, feedback, poison, with an optional bias and poison history"
+},
+{
+"repo": "example-org/repo-15",
+"number": 50,
+"state": "merged",
+"title": "Kinetics flux_shape tier: the POD/DMD model as a prediction strategy, with the pin split"
+},
+{
+"repo": "example-org/repo-15",
+"number": 53,
+"state": "merged",
+"title": "fix: the inverse bias's four audit defects, with the reference EKF's discipline"
+},
+{
+"repo": "example-org/repo-15",
+"number": 54,
+"state": "merged",
+"title": "feat: the 4-group set replaces the 2-group stopgap"
+},
+{
+"repo": "example-org/repo-15",
+"number": 55,
+"state": "merged",
+"title": "feat: a cobalt flux wire experiment type"
+},
+{
+"repo": "example-org/repo-15",
+"number": 56,
+"state": "merged",
+"title": "Revised to accommodate the addition of the PNT and 3ELs to CoreForge"
+},
+{
+"repo": "example-org/repo-15",
+"number": 59,
+"state": "merged",
+"title": "Move hard-coded numbers into TOML parameter files"
+},
+{
+"repo": "example-org/repo-15",
+"number": 60,
+"state": "open",
+"title": "Plain-language README, docstrings and comments"
+},
+{
+"repo": "example-org/repo-16",
+"number": 206,
+"state": "closed",
+"title": "Tell an operator how to fix an unreachable database"
+},
+{
+"repo": "example-org/repo-16",
+"number": 254,
+"state": "merged",
+"title": "fix(expman): request lists, migration guidance, and database errors that say what to do"
+},
+{
+"repo": "example-org/repo-16",
+"number": 281,
+"state": "merged",
+"title": "feat(ops_log): the plant_ops attestation logbook (ADR-029, ADR-030)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 292,
+"state": "merged",
+"title": "docs(guides): run domainbench \u2014 pools, verbs, scoring"
+},
+{
+"repo": "example-org/repo-16",
+"number": 297,
+"state": "merged",
+"title": "docs: the ordered list for onboarding site-a, site-b and site-c (2026-10-05 decisions)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 301,
+"state": "merged",
+"title": "domainbench: a reviewer can follow the guide, and agents can work the question sets"
+},
+{
+"repo": "example-org/repo-16",
+"number": 305,
+"state": "merged",
+"title": "docs: a first-change guide for new contributors; fix the stale clone and setup steps"
+},
+{
+"repo": "example-org/repo-16",
+"number": 306,
+"state": "merged",
+"title": "One domainbench: the site's trust batteries run and are scored by neut bench"
+},
+{
+"repo": "example-org/repo-16",
+"number": 307,
+"state": "merged",
+"title": "domainbench: edit and add questions as JSON; run profiles"
+},
+{
+"repo": "example-org/repo-16",
+"number": 308,
+"state": "merged",
+"title": "docs(bench): domainbench grades equations by equivalence and shows them as math (ADR-032)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 318,
+"state": "merged",
+"title": "bump: v1.16.0 (requires axiom-os-lm >= 0.67.1)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 324,
+"state": "merged",
+"title": "docs(partner): the data acquisition node sends to the uni data intake"
+},
+{
+"repo": "example-org/repo-16",
+"number": 329,
+"state": "merged",
+"title": "Partner guide: what to confirm at install on a Windows DAQ PC"
+},
+{
+"repo": "example-org/repo-16",
+"number": 332,
+"state": "merged",
+"title": "docs: the uni data intake on <host>; verifying this software; portal-web deploy runbook"
+},
+{
+"repo": "example-org/repo-16",
+"number": 342,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 DB-less roles proven"
+},
+{
+"repo": "example-org/repo-16",
+"number": 344,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 reconcile proofs"
+},
+{
+"repo": "example-org/repo-16",
+"number": 348,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 deployment proofs"
+},
+{
+"repo": "example-org/repo-16",
+"number": 352,
+"state": "merged",
+"title": "test: the DAQ code never imports a language model client"
+},
+{
+"repo": "example-org/repo-16",
+"number": 356,
+"state": "merged",
+"title": "docs(runbooks): moving the data platform from node-r to hpc"
+},
+{
+"repo": "example-org/repo-16",
+"number": 357,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 C-16 closed"
+},
+{
+"repo": "example-org/repo-16",
+"number": 361,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 neglect-safe updates"
+},
+{
+"repo": "example-org/repo-16",
+"number": 367,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 reconnect-flood proofs"
+},
+{
+"repo": "example-org/repo-16",
+"number": 372,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 23 rows closed on Axiom main CI"
+},
+{
+"repo": "example-org/repo-16",
+"number": 375,
+"state": "merged",
+"title": "ci: skip-level and overlap proofs run on pull requests; axiom-os-lm floor 0.68.0"
+},
+{
+"repo": "example-org/repo-16",
+"number": 381,
+"state": "merged",
+"title": "fix(daq): a key replaced in the vault reaches the running collector (C-34)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 382,
+"state": "merged",
+"title": "fix(daq): a history read waits for delivery instead of filling the journal"
+},
+{
+"repo": "example-org/repo-16",
+"number": 385,
+"state": "merged",
+"title": "docs(runbooks): contingency register \u2014 pass 8"
+},
+{
+"repo": "example-org/repo-16",
+"number": 394,
+"state": "merged",
+"title": "fix(daq): a collector switch holds inside a container; readiness wait 300 s (#384, C-93)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 404,
+"state": "merged",
+"title": "daq: partner Box files conform to silver and gold, once, with the parser pluggable"
+},
+{
+"repo": "example-org/repo-16",
+"number": 405,
+"state": "merged",
+"title": "docs: security review of the ingest edge as exposed to the public internet"
+},
+{
+"repo": "example-org/repo-16",
+"number": 406,
+"state": "merged",
+"title": "docs(guides): site-a section 7 is one tested command (node bundle from the chart); install readiness status"
+},
+{
+"repo": "example-org/repo-16",
+"number": 408,
+"state": "merged",
+"title": "fix(model): show the detected summary and publish the configured service"
+},
+{
+"repo": "example-org/repo-16",
+"number": 412,
+"state": "merged",
+"title": "docs(modsim): land the Model design"
+},
+{
+"repo": "example-org/repo-16",
+"number": 419,
+"state": "merged",
+"title": "docs: telemetry becomes a view over data (audit, mapping, phases; companion to Axiom ADR-199/200)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 425,
+"state": "merged",
+"title": "feat(daq): typed library API and the commands that call it"
+},
+{
+"repo": "example-org/repo-16",
+"number": 426,
+"state": "merged",
+"title": "feat(model): AEOS toolkit entries and a read library"
+},
+{
+"repo": "example-org/repo-16",
+"number": 428,
+"state": "merged",
+"title": "feat(expman): AEOS toolkit entries and a sample library"
+},
+{
+"repo": "example-org/repo-16",
+"number": 431,
+"state": "merged",
+"title": "feat(site): AEOS command entry and a binding library"
+},
+{
+"repo": "example-org/repo-16",
+"number": 436,
+"state": "merged",
+"title": "feat(compute): AEOS command, install hook, and registration library"
+},
+{
+"repo": "example-org/repo-16",
+"number": 441,
+"state": "merged",
+"title": "docs(onboarding): users, data kit and platform engineers in three parts"
+},
+{
+"repo": "example-org/repo-16",
+"number": 446,
+"state": "merged",
+"title": "docs(specs): scrub org names from spec-webapp.md (ADR-035)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 452,
+"state": "merged",
+"title": "fix(telemetry,site): telemetry sends the binding's key; plain timeouts; bind help speaks neut"
+},
+{
+"repo": "example-org/repo-16",
+"number": 459,
+"state": "merged",
+"title": "fix(tests): the suite never reads your own ~/.axi; Makefile tests skip without make"
+},
+{
+"repo": "example-org/repo-16",
+"number": 461,
+"state": "merged",
+"title": "docs: Surrogate Runtime PRD and ADR-038; particle as a domain layer on the Axiom twin runtime"
+},
+{
+"repo": "example-org/repo-16",
+"number": 462,
+"state": "merged",
+"title": "docs: invented site names in the telemetry note (ADR-035)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 473,
+"state": "closed",
+"title": "Install validation plan: edge pushes into node-r (supersedes pull model)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 480,
+"state": "merged",
+"title": "feat(domain_files): domain extractor pack for the Library upload pipeline"
+},
+{
+"repo": "example-org/repo-16",
+"number": 484,
+"state": "merged",
+"title": "domain_files: controlled codes solver-m, MCNP, SCALE and Serpent (interim, ADR-040); the domain Book extends the Data Book"
+},
+{
+"repo": "example-org/repo-16",
+"number": 485,
+"state": "merged",
+"title": "docs(prd): UC-7 and the twin signal interface (live and replayed twins, emulator-to-runtime by configuration)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 487,
+"state": "merged",
+"title": "feat(dtwin): recorded backend of the twin signal interface"
+},
+{
+"repo": "example-org/repo-16",
+"number": 488,
+"state": "merged",
+"title": "feat(dtwin): DAQ emulator mode, a replay window through the real DAQ path"
+},
+{
+"repo": "example-org/repo-16",
+"number": 494,
+"state": "merged",
+"title": "docs(onboarding): every step says how to do it in plain English, and the prompts are tests"
+},
+{
+"repo": "example-org/repo-16",
+"number": 495,
+"state": "merged",
+"title": "webapp: the standard rail with expose after Site, and research-pack rail presets"
+},
+{
+"repo": "example-org/repo-16",
+"number": 499,
+"state": "merged",
+"title": "docs(guides): Parts 2 and 3 run as printed, say what happened, and state their limits"
+},
+{
+"repo": "example-org/repo-16",
+"number": 501,
+"state": "merged",
+"title": "docs(design): a dated snapshot of the plant and expose screens"
+},
+{
+"repo": "example-org/repo-16",
+"number": 502,
+"state": "merged",
+"title": "test(logbook): acceptance seams and the unit tickets"
+},
+{
+"repo": "example-org/repo-16",
+"number": 505,
+"state": "merged",
+"title": "feat(daq): a deposit lane is a declaration; a receipt says whether you can see your data"
+},
+{
+"repo": "example-org/repo-16",
+"number": 509,
+"state": "merged",
+"title": "docs(design): snapshot and ticket references match what is on main"
+},
+{
+"repo": "example-org/repo-16",
+"number": 510,
+"state": "merged",
+"title": "docs(design): buttons are rounded on every theme"
+},
+{
+"repo": "example-org/repo-16",
+"number": 533,
+"state": "closed",
+"title": "docs(bench): particle Bench: the name, external pools, and a comparison of benchmark approaches"
+},
+{
+"repo": "example-org/repo-16",
+"number": 534,
+"state": "merged",
+"title": "docs: Part 3 points at Axiom's Build a feature; F0 and O8 name app_flags"
+},
+{
+"repo": "example-org/repo-16",
+"number": 538,
+"state": "merged",
+"title": "feat(dev): one-command developer setup, scripts/dev-setup.sh, tested on clean runners (#535)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 543,
+"state": "merged",
+"title": "docs(logbook-units): tracks for the Ops Log contributor's agent"
+},
+{
+"repo": "example-org/repo-16",
+"number": 545,
+"state": "merged",
+"title": "docs(logbook-units): the reuse map and the per-ticket screens for the Ops Log"
+},
+{
+"repo": "example-org/repo-16",
+"number": 549,
+"state": "merged",
+"title": "feat(dev): local run with hot reload on the neut lane"
+},
+{
+"repo": "example-org/repo-16",
+"number": 550,
+"state": "merged",
+"title": "docs(logbook): link each unit to its tracked issue and program item"
+},
+{
+"repo": "example-org/repo-16",
+"number": 554,
+"state": "merged",
+"title": "docs: short sentences to start work, standing defaults, and Part 3 as eight recipes"
+},
+{
+"repo": "example-org/repo-16",
+"number": 556,
+"state": "merged",
+"title": "docs(bench): particle Bench: the name, external pools, and a comparison of benchmark approaches"
+},
+{
+"repo": "example-org/repo-16",
+"number": 559,
+"state": "closed",
+"title": "docs(glossary): runs and pipelines: name the kind; Run # means the plant run"
+},
+{
+"repo": "example-org/repo-16",
+"number": 562,
+"state": "merged",
+"title": "docs: decks are not models; one vocabulary of ROM revision states"
+},
+{
+"repo": "example-org/repo-16",
+"number": 563,
+"state": "merged",
+"title": "feat(webapp): Chart page behind a flag (coming soon); node flags reach the rail; chat charts on the home"
+},
+{
+"repo": "example-org/repo-16",
+"number": 574,
+"state": "closed",
+"title": "feat(layout): a pool camera's core layout, proposed from footage and named by anchors (ADR-043, SLOT-001..008)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 575,
+"state": "merged",
+"title": "test(dev): pin the engine's exit 1 for a stopped node; status failures say what to do; portable PID 1 and telemetry test isolation"
+},
+{
+"repo": "example-org/repo-16",
+"number": 577,
+"state": "merged",
+"title": "docs(signal-studio): the operator console's station for an actuator under automation"
+},
+{
+"repo": "example-org/repo-16",
+"number": 578,
+"state": "merged",
+"title": "feat(app_flags): keep the Ops Log as it is: Paper, acknowledgements and shift logs on"
+},
+{
+"repo": "example-org/repo-16",
+"number": 579,
+"state": "closed",
+"title": "feat(assimilator): the core's configuration from every instrument, neut assimilator core get (ADR-044)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 581,
+"state": "merged",
+"title": "feat(core): neut core: core sources, the hold-and-disagreement rule, gold then journals, the camera (CORE-001..019)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 584,
+"state": "merged",
+"title": "docs(ops-log): as-built Axiom logging base for the Ops Log (2026-11-20)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 585,
+"state": "merged",
+"title": "feat(daq): ni_pxi reads an NI PXI chassis live, with declared downsampling"
+},
+{
+"repo": "example-org/repo-16",
+"number": 589,
+"state": "merged",
+"title": "fix(dtwin): a moving simulated drive retargets without a new start delay"
+},
+{
+"repo": "example-org/repo-16",
+"number": 595,
+"state": "merged",
+"title": "docs(prd): how particle specializes Axiom's Site view (draft)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 596,
+"state": "merged",
+"title": "feat(core): the readings core source: a console's rod heights in the core configuration, with uncertainty and freshness (CORE-020..025)"
+},
+{
+"repo": "example-org/repo-16",
+"number": 599,
+"state": "merged",
+"title": "docs(ops-log): plan to as-built, prerequisites and documents on every unit, run-and-verify guide"
+},
+{
+"repo": "example-org/repo-16",
+"number": 603,
+"state": "merged",
+"title": "docs(diagrams): figures for ROM selection, the ROM host and the ROM lifecycle"
+},
+{
+"repo": "example-org/repo-16",
+"number": 608,
+"state": "merged",
+"title": "feat(telemetry): every telemetry reader is a view over gold's readings (P3)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 14,
+"state": "merged",
+"title": "Add the shadow extension skeleton (P0)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 48,
+"state": "merged",
+"title": "Steady segments drive the steps (#20)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 63,
+"state": "merged",
+"title": "Retro on PR #49: require Python 3.12, a working neut settings command, Model Corral and review pointers"
+},
+{
+"repo": "example-org/repo-17",
+"number": 71,
+"state": "merged",
+"title": "Read measured signals from the data platform (#27)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 86,
+"state": "merged",
+"title": "Fail CI on a skip that isn't expected (#83)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 95,
+"state": "merged",
+"title": "Gap rules: bridge, hold below the power floor, or fail, and frozen stretches as missing (#22)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 103,
+"state": "merged",
+"title": "Tidy-ups from the PR #49 review: a broken model's own advice, a block-state Enum, shared vocabularies, manifest schema version (#58)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 111,
+"state": "merged",
+"title": "No malformed input reaches neut shadow build as a traceback (#45)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 146,
+"state": "merged",
+"title": "Refuse a role a site profile names that isn't text, where a list or a table crashed (#143)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 156,
+"state": "merged",
+"title": "Copy in the core site adapter from shadowcaster 4d6247302dc0 (#24)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 166,
+"state": "merged",
+"title": "Shadow the lab core: its site profile, case-1's shadow block, and decks of facility-tier models only under allowed folders (#23)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 169,
+"state": "merged",
+"title": "A role may give the unit a source records it in, so gold builds the lab core (#164)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 171,
+"state": "merged",
+"title": "Read-only verbs, skills and MCP tools: plan, available, sites and show (#26)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 173,
+"state": "merged",
+"title": "Cap segments by the site profile's subtypes, on rocksteady 0.5.1 (#65)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 182,
+"state": "merged",
+"title": "MCNP depletion decks: a BURN card over a history of steps, --deck-values average or split (#28)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 188,
+"state": "merged",
+"title": "Pull a model outside the public tier only into a temporary folder, removed once read (#175, #176)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 190,
+"state": "merged",
+"title": "Best fit on log power for the core: shadowcaster's subtypes or pinned differences, and every golden day built under caps by subtype (#157, #172)"
+},
+{
+"repo": "example-org/repo-17",
+"number": 199,
+"state": "merged",
+"title": "solver-o decks: rods moved by their rod cells' translations, depletion decks chained from increment to increment (#29)"
+},
+{
+"repo": "example-org/repo-19",
+"number": 30,
+"state": "closed",
+"title": "Added a PNT specification"
+},
+{
+"repo": "example-org/repo-19",
+"number": 31,
+"state": "merged",
+"title": "Added specifications for the PNT and 3EL's"
+},
+{
+"repo": "example-org/repo-19",
+"number": 34,
+"state": "merged",
+"title": "Finished some documentation format cleanup"
+},
+{
+"repo": "example-org/repo-19",
+"number": 35,
+"state": "merged",
+"title": "Provided optional ability to specify what materials to treat separately in solver-m"
+},
+{
+"repo": "example-org/repo-20",
+"number": 10,
+"state": "merged",
+"title": "Exponential and first-order fit models with parameter uncertainties"
+},
+{
+"repo": "example-org/repo-20",
+"number": 13,
+"state": "merged",
+"title": "Documentation, examples and release 0.3.0"
+},
+{
+"repo": "example-org/repo-20",
+"number": 29,
+"state": "merged",
+"title": "Reject duplicate signal and criterion names; count every criterion's outcome"
+},
+{
+"repo": "example-org/repo-20",
+"number": 35,
+"state": "merged",
+"title": "batch.fit_report uses the timestamps saved in a reused batch.run output"
+},
+{
+"repo": "example-org/repo-20",
+"number": 40,
+"state": "merged",
+"title": "O(n) AR(1) slope covariance, no lag cache, lean pooled ACF (#25)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 46,
+"state": "merged",
+"title": "Best-fit segments under limits: constrained optimal segmentation (#45)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 52,
+"state": "merged",
+"title": "AsymptoteCriterion: certify that a first-order approach reached its asymptote (#7)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 70,
+"state": "merged",
+"title": "Docs: align vocabulary with GLOSSARY.md and publish the glossary (#56)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 78,
+"state": "merged",
+"title": "review.md: how to post as npl436-bot, and keep the shared gh account (#77)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 107,
+"state": "merged",
+"title": "Guardrails from the #63 retro: tests don't name reviews; restatement probe; pylint on a narrow set (#106)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 113,
+"state": "merged",
+"title": "Pin that the conftest puts the tests' rocksteady first (#110)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 136,
+"state": "merged",
+"title": "Refuse a period or origin without a unit beside a DatetimeIndex (#127)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 149,
+"state": "merged",
+"title": "0.5.2 upgrading note and an any/all coding-standards rule (#143, #146)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 151,
+"state": "merged",
+"title": "check.sh preflight, mypy check_untyped_defs, a lint test per directory, review.json's shape (#90, #95, #98, #115, #79)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 152,
+"state": "merged",
+"title": "Refuse a non-finite numeric period origin; read an aware origin on the index's clock (#144, #145)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 173,
+"state": "closed",
+"title": "Probe for #172: signal state around the signal test (not for merge)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 176,
+"state": "merged",
+"title": "Work out numeric periods in exact arithmetic (#165)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 177,
+"state": "merged",
+"title": "Keep the pruning bound finite when constant fits pick segments too short for a slow model (#175)"
+},
+{
+"repo": "example-org/repo-20",
+"number": 183,
+"state": "merged",
+"title": "Join transients to their neighbours' levels (#179)"
+},
+{
+"repo": "example-org/repo-21",
+"number": 113,
+"state": "merged",
+"title": "Bring the loop-x analysis package into the repo (ADR-002)"
+},
+{
+"repo": "example-org/repo-21",
+"number": 116,
+"state": "merged",
+"title": "docs: the repository is now named loop-x"
+},
+{
+"repo": "example-org/repo-22",
+"number": 402,
+"state": "merged",
+"title": "Lofi transport coupling"
+},
+{
+"repo": "example-org/repo-22",
+"number": 405,
+"state": "merged",
+"title": "Sparse solver"
+},
+{
+"repo": "example-org/repo-22",
+"number": 406,
+"state": "merged",
+"title": "Solver settings"
+},
+{
+"repo": "example-org/repo-22",
+"number": 408,
+"state": "merged",
+"title": "solver-m multi channel"
+},
+{
+"repo": "example-org/repo-22",
+"number": 409,
+"state": "merged",
+"title": "Normalize RMS, Add MUMPS"
+},
+{
+"repo": "example-org/repo-22",
+"number": 411,
+"state": "merged",
+"title": "Fixed fields, Parent controller class, Better time step syncing, Clean up equations, Remove kokkos and add MUMPS"
+},
+{
+"repo": "example-org/repo-22",
+"number": 412,
+"state": "merged",
+"title": "Hotfix/single channel core"
+},
+{
+"repo": "example-org/repo-23",
+"number": 3,
+"state": "merged",
+"title": "This site owns its channel map"
+},
+{
+"repo": "example-org/repo-23",
+"number": 4,
+"state": "merged",
+"title": "The site's data kit: register the live stream's schema"
+},
+{
+"repo": "example-org/repo-23",
+"number": 6,
+"state": "merged",
+"title": "fix(channel-map): put every replayed MATLAB run back at the instant it was recorded"
+},
+{
+"repo": "example-org/repo-23",
+"number": 7,
+"state": "merged",
+"title": "test: a loop frame conforms onto feed site-c.loop"
+},
+{
+"repo": "example-org/repo-23",
+"number": 11,
+"state": "merged",
+"title": "chore(rivet): narrow the protected paths; tier-1 fixer on"
+},
+{
+"repo": "example-org/repo-26",
+"number": 238,
+"state": "merged",
+"title": "The chart surface: one shell, the serving lanes it reads, and a day you can get to"
+},
+{
+"repo": "example-org/repo-26",
+"number": 241,
+"state": "merged",
+"title": "release v1.6.81: the chat shows its sources and finds a document by its name (ADR-007)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 242,
+"state": "merged",
+"title": "Clickable source citations: passage view + download (SOURCE_LINK_BASE)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 243,
+"state": "merged",
+"title": "release v1.6.82: gated /source front-door route for citation links"
+},
+{
+"repo": "example-org/repo-26",
+"number": 250,
+"state": "merged",
+"title": "release v1.6.88: the deploy installs the scripts its scheduled units run"
+},
+{
+"repo": "example-org/repo-26",
+"number": 251,
+"state": "merged",
+"title": "docs: gold verb inventory and serving-tier protections (2026-10-05)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 252,
+"state": "merged",
+"title": "release v1.6.89: site-c's canonical site id is site-c-loop; batched re-key script"
+},
+{
+"repo": "example-org/repo-26",
+"number": 253,
+"state": "merged",
+"title": "fix(frontdoor): telemetry has an HTTPS route; /data no longer points at a closed port"
+},
+{
+"repo": "example-org/repo-26",
+"number": 270,
+"state": "merged",
+"title": "release v1.6.98: login-loop fix + /app offline"
+},
+{
+"repo": "example-org/repo-26",
+"number": 271,
+"state": "merged",
+"title": "release v1.6.99: axiom 0.66.0 + the program tracker payload"
+},
+{
+"repo": "example-org/repo-26",
+"number": 276,
+"state": "merged",
+"title": "feat(evals): a new benchmark owner can run domainbench with only a chat key"
+},
+{
+"repo": "example-org/repo-26",
+"number": 277,
+"state": "merged",
+"title": "Chat returns its sources as data; a judge can reach the bare model"
+},
+{
+"repo": "example-org/repo-26",
+"number": 281,
+"state": "merged",
+"title": "release v1.6.104: a uni EID sign-in gets the reviewer role and mints its own key"
+},
+{
+"repo": "example-org/repo-26",
+"number": 283,
+"state": "merged",
+"title": "v1.6.105: a partner caller gets the chat, not this site's operations; /webapp behind the gate"
+},
+{
+"repo": "example-org/repo-26",
+"number": 292,
+"state": "merged",
+"title": "Box pull writes receipts back to the partner: landed with counts, or refused with the reason"
+},
+{
+"repo": "example-org/repo-26",
+"number": 295,
+"state": "merged",
+"title": "W8: each site card shows the site's health and uptime by cause"
+},
+{
+"repo": "example-org/repo-26",
+"number": 296,
+"state": "merged",
+"title": "docs(agents): never down from our own causes"
+},
+{
+"repo": "example-org/repo-26",
+"number": 298,
+"state": "merged",
+"title": "W8: partner-site health every fifteen minutes through the formal install; hops carry their health"
+},
+{
+"repo": "example-org/repo-26",
+"number": 300,
+"state": "merged",
+"title": "fix(deploy): seed program data.json, then hand off to CLERK"
+},
+{
+"repo": "example-org/repo-26",
+"number": 313,
+"state": "merged",
+"title": "deploy: wait on the feed the install reads, not public PyPI"
+},
+{
+"repo": "example-org/repo-26",
+"number": 319,
+"state": "closed",
+"title": "chore(deps): Bump particle-os from 1.17.0 to 1.17.5 in the pip group across 1 directory"
+},
+{
+"repo": "example-org/repo-26",
+"number": 330,
+"state": "merged",
+"title": "pin: axiom-os-lm 0.70.9, site 1.6.124"
+},
+{
+"repo": "example-org/repo-26",
+"number": 334,
+"state": "merged",
+"title": "fix(frontdoor): /app says it is being rebuilt and what works meanwhile; site 1.6.128"
+},
+{
+"repo": "example-org/repo-26",
+"number": 336,
+"state": "merged",
+"title": "fix(frontdoor): reload nginx when a deploy changes its config"
+},
+{
+"repo": "example-org/repo-26",
+"number": 340,
+"state": "merged",
+"title": "fix(hosted-sites): pin site-c-loop at b9d43d3 (run_clock corrections)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 344,
+"state": "merged",
+"title": "fix(serving): consumers read gold, not silver; guard the serving layer"
+},
+{
+"repo": "example-org/repo-26",
+"number": 345,
+"state": "merged",
+"title": "feat(conform): 0.0 degC probe readings are no-reading values; deploy links [[expect]]"
+},
+{
+"repo": "example-org/repo-26",
+"number": 350,
+"state": "merged",
+"title": "webapp: Charts comes from appkit; the site keeps its configuration"
+},
+{
+"repo": "example-org/repo-26",
+"number": 352,
+"state": "merged",
+"title": "docs(working): plan for hpc as production and node-r as staging"
+},
+{
+"repo": "example-org/repo-26",
+"number": 353,
+"state": "merged",
+"title": "serving(chart): the node on Axiom's node chart at the medium size, with a ledger of every unit"
+},
+{
+"repo": "example-org/repo-26",
+"number": 354,
+"state": "merged",
+"title": "serving: the job scripts take their paths and database from the environment, with no credential literal in the wrappers"
+},
+{
+"repo": "example-org/repo-26",
+"number": 356,
+"state": "merged",
+"title": "docs: the hpc production site: ADR-009, spec, inventory, procurement runbook, live-change convention"
+},
+{
+"repo": "example-org/repo-26",
+"number": 359,
+"state": "merged",
+"title": "ROM bridge: thin per stream by declared policy; default keeps every measured record"
+},
+{
+"repo": "example-org/repo-26",
+"number": 366,
+"state": "merged",
+"title": "site 1.6.138: pins axiom 0.70.21 + appkit 0.5.0; assistant named Neut"
+},
+{
+"repo": "example-org/repo-26",
+"number": 376,
+"state": "merged",
+"title": "site 1.6.144: view17 web app, public site under More, chart-kinds gallery in MW opening at power"
+},
+{
+"repo": "example-org/repo-26",
+"number": 393,
+"state": "merged",
+"title": "chart: ledger entry for the disk ladder; binaryData for the payload image (main red)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 402,
+"state": "merged",
+"title": "uni console rows go through the ingest face to bronze"
+},
+{
+"repo": "example-org/repo-26",
+"number": 403,
+"state": "merged",
+"title": "pins: axiom-os-lm 0.70.29 (site 1.6.152)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 404,
+"state": "merged",
+"title": "ADR-010: ingest moves to the edge first, hpc joins as a second downstream"
+},
+{
+"repo": "example-org/repo-26",
+"number": 408,
+"state": "merged",
+"title": "docs: take in the 2025-26 operations request forms from particle"
+},
+{
+"repo": "example-org/repo-26",
+"number": 416,
+"state": "merged",
+"title": "site 1.6.162: charts load again"
+},
+{
+"repo": "example-org/repo-26",
+"number": 418,
+"state": "merged",
+"title": "site 1.6.163: axiom-os-lm 0.70.34"
+},
+{
+"repo": "example-org/repo-26",
+"number": 419,
+"state": "merged",
+"title": "site 1.6.164: axiom-os-lm 0.70.35"
+},
+{
+"repo": "example-org/repo-26",
+"number": 420,
+"state": "merged",
+"title": "auth: the plant operator is not the site admin"
+},
+{
+"repo": "example-org/repo-26",
+"number": 423,
+"state": "merged",
+"title": "site 1.6.166: licence questions lead with the Tech Specs and SAR; developer files rank below plant documents"
+},
+{
+"repo": "example-org/repo-26",
+"number": 430,
+"state": "merged",
+"title": "docs(edge): ADR-011, DTOCS holds control and storage in two VMs and data leaves one way; bench install kit"
+},
+{
+"repo": "example-org/repo-26",
+"number": 432,
+"state": "merged",
+"title": "docs(runbooks): align camera-01 to the core for neut core, then read the core"
+},
+{
+"repo": "example-org/repo-26",
+"number": 436,
+"state": "open",
+"title": "docs(edge): ADR-011, the edge PRD, the control stages and the locked station design"
+},
+{
+"repo": "example-org/repo-26",
+"number": 441,
+"state": "merged",
+"title": "docs(roc): the smoothing rod's software appendices in their controlled home, revised for the November decisions"
+},
+{
+"repo": "example-org/repo-26",
+"number": 442,
+"state": "merged",
+"title": "feat(edge): the two guests are built from one declaration, and the relay is a verified install"
+},
+{
+"repo": "example-org/repo-26",
+"number": 444,
+"state": "merged",
+"title": "chore: pin axiom-os-lm 0.70.45 (site 1.6.174)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 446,
+"state": "open",
+"title": "feat(console): the console's d11f feed as readings instrument console-01"
+},
+{
+"repo": "example-org/repo-26",
+"number": 449,
+"state": "merged",
+"title": "docs(edge): deliver a signed release to DTOCS through the lab relay"
+},
+{
+"repo": "example-org/repo-26",
+"number": 450,
+"state": "merged",
+"title": "Edge: the controller's numbers are settings with limits"
+},
+{
+"repo": "example-org/repo-26",
+"number": 451,
+"state": "merged",
+"title": "Rod controller lab: try a controller against a simulated plant, with onboarding and a runbook"
+},
+{
+"repo": "example-org/repo-26",
+"number": 452,
+"state": "merged",
+"title": "feat(edge, rod-controller-lab): one loop period for the control machine and the lab, and an actuator interface with a kind"
+},
+{
+"repo": "example-org/repo-26",
+"number": 453,
+"state": "merged",
+"title": "feat(edge): the model is looked up and hosted in a worker, and a dry run emulates everything outside the loop"
+},
+{
+"repo": "example-org/repo-26",
+"number": 463,
+"state": "merged",
+"title": "fix(chat): public questions reach the cloud tier; export-controlled stay local (site 1.6.182)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 468,
+"state": "merged",
+"title": "chore(serving): install the chat proxy local-only; prove the export-control guard (1.6.184)"
+},
+{
+"repo": "example-org/repo-26",
+"number": 469,
+"state": "merged",
+"title": "docs(runbook): the chat-proxy runbook says the node has no Axiom vault yet"
+},
+{
+"repo": "example-org/repo-27",
+"number": 1,
+"state": "merged",
+"title": "chore: repo standard (agent instructions, hygiene, CI, docs, visual guide)"
+},
+{
+"repo": "example-org/repo-27",
+"number": 2,
+"state": "merged",
+"title": "docs: PRD, spec, ADRs and reference"
+},
+{
+"repo": "example-org/repo-28",
+"number": 6,
+"state": "merged",
+"title": "The emitter continues site-b.msetf: every run folder sent once, no simulator by default"
+},
+{
+"repo": "example-org/repo-28",
+"number": 7,
+"state": "merged",
+"title": "No default ingest address: send to the ingest edge once it exists; deposit to Box until then"
+},
+{
+"repo": "example-org/repo-28",
+"number": 8,
+"state": "merged",
+"title": "The site's data kit: conform the Box TDMS deposits to silver"
+},
+{
+"repo": "example-org/repo-28",
+"number": 11,
+"state": "open",
+"title": "Document approximate site-b sensor stations without changing the SAM input"
+}
+],
+"gold": [
+{
+"work": "example-org/repo-02#20",
+"item": 106
+},
+{
+"work": "example-org/repo-02#5",
+"item": 106
+},
+{
+"work": "example-org/repo-02#7",
+"item": 105
+},
+{
+"work": "example-org/repo-08#1063",
+"item": 26
+},
+{
+"work": "example-org/repo-08#1086",
+"item": 19
+},
+{
+"work": "example-org/repo-08#1116",
+"item": 37
+},
+{
+"work": "example-org/repo-08#1137",
+"item": 23
+},
+{
+"work": "example-org/repo-08#1150",
+"item": 14
+},
+{
+"work": "example-org/repo-08#1150",
+"item": 29
+},
+{
+"work": "example-org/repo-08#1178",
+"item": 15
+},
+{
+"work": "example-org/repo-08#1178",
+"item": 106
+},
+{
+"work": "example-org/repo-08#1211",
+"item": 17
+},
+{
+"work": "example-org/repo-08#1212",
+"item": 22
+},
+{
+"work": "example-org/repo-08#1289",
+"item": 22
+},
+{
+"work": "example-org/repo-08#1366",
+"item": 116
+},
+{
+"work": "example-org/repo-08#1372",
+"item": 106
+},
+{
+"work": "example-org/repo-08#1411",
+"item": 23
+},
+{
+"work": "example-org/repo-08#1459",
+"item": 105
+},
+{
+"work": "example-org/repo-08#1484",
+"item": 23
+},
+{
+"work": "example-org/repo-08#1529",
+"item": 18
+},
+{
+"work": "example-org/repo-08#1535",
+"item": 23
+},
+{
+"work": "example-org/repo-08#1665",
+"item": 37
+},
+{
+"work": "example-org/repo-08#1692",
+"item": 37
+},
+{
+"work": "example-org/repo-08#1705",
+"item": 27
+},
+{
+"work": "example-org/repo-08#1706",
+"item": 27
+},
+{
+"work": "example-org/repo-08#1729",
+"item": 38
+},
+{
+"work": "example-org/repo-08#1729",
+"item": 117
+},
+{
+"work": "example-org/repo-08#1733",
+"item": 17
+},
+{
+"work": "example-org/repo-08#1734",
+"item": 17
+},
+{
+"work": "example-org/repo-08#1754",
+"item": 37
+},
+{
+"work": "example-org/repo-08#1773",
+"item": 117
+},
+{
+"work": "example-org/repo-08#1831",
+"item": 15
+},
+{
+"work": "example-org/repo-08#1847",
+"item": 26
+},
+{
+"work": "example-org/repo-08#1847",
+"item": 117
+},
+{
+"work": "example-org/repo-08#1850",
+"item": 26
+},
+{
+"work": "example-org/repo-08#1860",
+"item": 117
+},
+{
+"work": "example-org/repo-08#1913",
+"item": 19
+},
+{
+"work": "example-org/repo-08#2018",
+"item": 19
+},
+{
+"work": "example-org/repo-08#2024",
+"item": 19
+},
+{
+"work": "example-org/repo-08#2242",
+"item": 19
+},
+{
+"work": "example-org/repo-08#2279",
+"item": 116
+},
+{
+"work": "example-org/repo-08#2362",
+"item": 3
+},
+{
+"work": "example-org/repo-08#2362",
+"item": 38
+},
+{
+"work": "example-org/repo-08#2362",
+"item": 116
+},
+{
+"work": "example-org/repo-08#2451",
+"item": 116
+},
+{
+"work": "example-org/repo-08#2478",
+"item": 117
+},
+{
+"work": "example-org/repo-08#2508",
+"item": 29
+},
+{
+"work": "example-org/repo-08#2540",
+"item": 17
+},
+{
+"work": "example-org/repo-08#2541",
+"item": 29
+},
+{
+"work": "example-org/repo-08#2547",
+"item": 4
+},
+{
+"work": "example-org/repo-08#2547",
+"item": 14
+},
+{
+"work": "example-org/repo-08#2547",
+"item": 29
+},
+{
+"work": "example-org/repo-10#58",
+"item": 11
+},
+{
+"work": "example-org/repo-10#60",
+"item": 11
+},
+{
+"work": "example-org/repo-10#61",
+"item": 11
+},
+{
+"work": "example-org/repo-11#45",
+"item": 33
+},
+{
+"work": "example-org/repo-11#46",
+"item": 33
+},
+{
+"work": "example-org/repo-11#55",
+"item": 33
+},
+{
+"work": "example-org/repo-12#101",
+"item": 111
+},
+{
+"work": "example-org/repo-12#102",
+"item": 111
+},
+{
+"work": "example-org/repo-13#31",
+"item": 109
+},
+{
+"work": "example-org/repo-13#32",
+"item": 109
+},
+{
+"work": "example-org/repo-13#33",
+"item": 109
+},
+{
+"work": "example-org/repo-13#35",
+"item": 109
+},
+{
+"work": "example-org/repo-15#45",
+"item": 10
+},
+{
+"work": "example-org/repo-15#47",
+"item": 47
+},
+{
+"work": "example-org/repo-15#47",
+"item": 99
+},
+{
+"work": "example-org/repo-15#48",
+"item": 47
+},
+{
+"work": "example-org/repo-15#49",
+"item": 7
+},
+{
+"work": "example-org/repo-15#50",
+"item": 7
+},
+{
+"work": "example-org/repo-15#53",
+"item": 40
+},
+{
+"work": "example-org/repo-15#54",
+"item": 10
+},
+{
+"work": "example-org/repo-15#55",
+"item": 13
+},
+{
+"work": "example-org/repo-15#55",
+"item": 47
+},
+{
+"work": "example-org/repo-15#56",
+"item": 11
+},
+{
+"work": "example-org/repo-15#59",
+"item": 50
+},
+{
+"work": "example-org/repo-16#254",
+"item": 13
+},
+{
+"work": "example-org/repo-16#281",
+"item": 26
+},
+{
+"work": "example-org/repo-16#281",
+"item": 117
+},
+{
+"work": "example-org/repo-16#292",
+"item": 20
+},
+{
+"work": "example-org/repo-16#301",
+"item": 20
+},
+{
+"work": "example-org/repo-16#306",
+"item": 20
+},
+{
+"work": "example-org/repo-16#307",
+"item": 20
+},
+{
+"work": "example-org/repo-16#308",
+"item": 20
+},
+{
+"work": "example-org/repo-16#324",
+"item": 106
+},
+{
+"work": "example-org/repo-16#332",
+"item": 49
+},
+{
+"work": "example-org/repo-16#356",
+"item": 22
+},
+{
+"work": "example-org/repo-16#404",
+"item": 105
+},
+{
+"work": "example-org/repo-16#405",
+"item": 45
+},
+{
+"work": "example-org/repo-16#408",
+"item": 21
+},
+{
+"work": "example-org/repo-16#412",
+"item": 2
+},
+{
+"work": "example-org/repo-16#412",
+"item": 21
+},
+{
+"work": "example-org/repo-16#412",
+"item": 24
+},
+{
+"work": "example-org/repo-16#425",
+"item": 15
+},
+{
+"work": "example-org/repo-16#426",
+"item": 2
+},
+{
+"work": "example-org/repo-16#426",
+"item": 21
+},
+{
+"work": "example-org/repo-16#428",
+"item": 13
+},
+{
+"work": "example-org/repo-16#428",
+"item": 27
+},
+{
+"work": "example-org/repo-16#441",
+"item": 18
+},
+{
+"work": "example-org/repo-16#461",
+"item": 108
+},
+{
+"work": "example-org/repo-16#484",
+"item": 14
+},
+{
+"work": "example-org/repo-16#485",
+"item": 118
+},
+{
+"work": "example-org/repo-16#487",
+"item": 118
+},
+{
+"work": "example-org/repo-16#488",
+"item": 118
+},
+{
+"work": "example-org/repo-16#494",
+"item": 18
+},
+{
+"work": "example-org/repo-16#495",
+"item": 13
+},
+{
+"work": "example-org/repo-16#501",
+"item": 13
+},
+{
+"work": "example-org/repo-16#501",
+"item": 27
+},
+{
+"work": "example-org/repo-16#505",
+"item": 15
+},
+{
+"work": "example-org/repo-16#538",
+"item": 18
+},
+{
+"work": "example-org/repo-16#545",
+"item": 27
+},
+{
+"work": "example-org/repo-16#549",
+"item": 18
+},
+{
+"work": "example-org/repo-16#556",
+"item": 4
+},
+{
+"work": "example-org/repo-16#556",
+"item": 20
+},
+{
+"work": "example-org/repo-16#562",
+"item": 21
+},
+{
+"work": "example-org/repo-16#577",
+"item": 16
+},
+{
+"work": "example-org/repo-16#577",
+"item": 114
+},
+{
+"work": "example-org/repo-16#578",
+"item": 26
+},
+{
+"work": "example-org/repo-16#581",
+"item": 3
+},
+{
+"work": "example-org/repo-16#581",
+"item": 39
+},
+{
+"work": "example-org/repo-16#581",
+"item": 84
+},
+{
+"work": "example-org/repo-16#585",
+"item": 15
+},
+{
+"work": "example-org/repo-16#589",
+"item": 118
+},
+{
+"work": "example-org/repo-16#599",
+"item": 26
+},
+{
+"work": "example-org/repo-16#603",
+"item": 21
+},
+{
+"work": "example-org/repo-16#608",
+"item": 3
+},
+{
+"work": "example-org/repo-16#608",
+"item": 38
+},
+{
+"work": "example-org/repo-16#608",
+"item": 116
+},
+{
+"work": "example-org/repo-17#156",
+"item": 41
+},
+{
+"work": "example-org/repo-17#166",
+"item": 2
+},
+{
+"work": "example-org/repo-17#166",
+"item": 41
+},
+{
+"work": "example-org/repo-17#169",
+"item": 41
+},
+{
+"work": "example-org/repo-17#171",
+"item": 113
+},
+{
+"work": "example-org/repo-17#182",
+"item": 48
+},
+{
+"work": "example-org/repo-17#182",
+"item": 100
+},
+{
+"work": "example-org/repo-17#190",
+"item": 41
+},
+{
+"work": "example-org/repo-17#199",
+"item": 41
+},
+{
+"work": "example-org/repo-17#199",
+"item": 48
+},
+{
+"work": "example-org/repo-17#199",
+"item": 100
+},
+{
+"work": "example-org/repo-19#31",
+"item": 5
+},
+{
+"work": "example-org/repo-19#31",
+"item": 11
+},
+{
+"work": "example-org/repo-19#34",
+"item": 11
+},
+{
+"work": "example-org/repo-19#35",
+"item": 5
+},
+{
+"work": "example-org/repo-19#35",
+"item": 11
+},
+{
+"work": "example-org/repo-21#113",
+"item": 112
+},
+{
+"work": "example-org/repo-21#116",
+"item": 112
+},
+{
+"work": "example-org/repo-22#402",
+"item": 111
+},
+{
+"work": "example-org/repo-22#405",
+"item": 111
+},
+{
+"work": "example-org/repo-22#406",
+"item": 111
+},
+{
+"work": "example-org/repo-22#408",
+"item": 111
+},
+{
+"work": "example-org/repo-22#409",
+"item": 111
+},
+{
+"work": "example-org/repo-22#411",
+"item": 111
+},
+{
+"work": "example-org/repo-22#412",
+"item": 111
+},
+{
+"work": "example-org/repo-23#3",
+"item": 107
+},
+{
+"work": "example-org/repo-23#4",
+"item": 105
+},
+{
+"work": "example-org/repo-23#4",
+"item": 107
+},
+{
+"work": "example-org/repo-23#6",
+"item": 107
+},
+{
+"work": "example-org/repo-23#7",
+"item": 107
+},
+{
+"work": "example-org/repo-26#241",
+"item": 23
+},
+{
+"work": "example-org/repo-26#252",
+"item": 107
+},
+{
+"work": "example-org/repo-26#276",
+"item": 20
+},
+{
+"work": "example-org/repo-26#277",
+"item": 4
+},
+{
+"work": "example-org/repo-26#277",
+"item": 23
+},
+{
+"work": "example-org/repo-26#281",
+"item": 19
+},
+{
+"work": "example-org/repo-26#295",
+"item": 17
+},
+{
+"work": "example-org/repo-26#298",
+"item": 17
+},
+{
+"work": "example-org/repo-26#300",
+"item": 37
+},
+{
+"work": "example-org/repo-26#340",
+"item": 107
+},
+{
+"work": "example-org/repo-26#344",
+"item": 116
+},
+{
+"work": "example-org/repo-26#352",
+"item": 22
+},
+{
+"work": "example-org/repo-26#353",
+"item": 22
+},
+{
+"work": "example-org/repo-26#353",
+"item": 38
+},
+{
+"work": "example-org/repo-26#356",
+"item": 22
+},
+{
+"work": "example-org/repo-26#359",
+"item": 108
+},
+{
+"work": "example-org/repo-26#402",
+"item": 15
+},
+{
+"work": "example-org/repo-26#402",
+"item": 42
+},
+{
+"work": "example-org/repo-26#408",
+"item": 42
+},
+{
+"work": "example-org/repo-26#408",
+"item": 64
+},
+{
+"work": "example-org/repo-26#420",
+"item": 19
+},
+{
+"work": "example-org/repo-26#430",
+"item": 12
+},
+{
+"work": "example-org/repo-26#432",
+"item": 39
+},
+{
+"work": "example-org/repo-26#432",
+"item": 84
+},
+{
+"work": "example-org/repo-26#436",
+"item": 12
+},
+{
+"work": "example-org/repo-26#441",
+"item": 114
+},
+{
+"work": "example-org/repo-26#442",
+"item": 12
+},
+{
+"work": "example-org/repo-26#449",
+"item": 12
+},
+{
+"work": "example-org/repo-26#450",
+"item": 16
+},
+{
+"work": "example-org/repo-26#451",
+"item": 16
+},
+{
+"work": "example-org/repo-26#451",
+"item": 114
+},
+{
+"work": "example-org/repo-26#451",
+"item": 118
+},
+{
+"work": "example-org/repo-26#452",
+"item": 16
+},
+{
+"work": "example-org/repo-26#453",
+"item": 16
+},
+{
+"work": "example-org/repo-26#453",
+"item": 108
+},
+{
+"work": "example-org/repo-26#463",
+"item": 4
+},
+{
+"work": "example-org/repo-26#463",
+"item": 14
+},
+{
+"work": "example-org/repo-26#463",
+"item": 29
+},
+{
+"work": "example-org/repo-26#468",
+"item": 14
+},
+{
+"work": "example-org/repo-26#469",
+"item": 3
+},
+{
+"work": "example-org/repo-27#1",
+"item": 50
+},
+{
+"work": "example-org/repo-27#2",
+"item": 50
+},
+{
+"work": "example-org/repo-28#6",
+"item": 106
+},
+{
+"work": "example-org/repo-28#8",
+"item": 105
+}
+],
+"floors": {
+"applied_wrong_max": 0,
+"proposed_precision": 0.66,
+"proposed_recall": 0.009
+}
+}

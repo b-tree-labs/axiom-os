@@ -1,0 +1,202 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+# Readings instruments (ADR-275; prd-readings, spec-readings): sensors that send numbers.
+# An instrument is a connector of kind `readings` whose `source.kind` says how to read
+# the sensor (`tcp_struct` first) and whose channel map says what each channel is. A
+# capture service holds each started instrument once, journals every record first, timed
+# by the sensor, and runs the instrument's triggers on its journal.
+[extension]
+name = "readings"
+version = "0.1.0"
+description = "Instruments that send numbers: each quantity a declared channel, journaled first, timed by the sensor"
+license = "Apache-2.0"
+owner = "b-tree-labs"
+aeos_version = "0.2.0"
+chain_level = "B"
+builtin = true
+
+[extension.compatibility]
+python = ">= 3.11"
+axiom = ">= 0.70"
+
+# The reads (list, status, diagnose, events) are MCP tools on the platform's unified
+# server; the verbs that change a node's capture stay on its own command line.
+[extension.mcp]
+enabled = true
+
+# Capture journals what the sensor sent and states no uncertainty of its own: each
+# channel's uncertainty is the site's, declared in its channel map, which conformance
+# reads. The rate and the clock offset in status are the health of a link, not
+# measurements of anything the sensor measures. A consumer's trigger that reports a
+# measured value declares its own posture.
+[extension.uncertainty]
+posture = "not-applicable"
+
+# Readings is instrument kind `readings` (ADR-275 D1): its verbs are
+# `<cli> instrument readings <verb>`, each a thin wrapper over the skill of the same name.
+# It claims no noun of its own.
+[[instrument_kinds]]
+name = "readings"
+entry = "axiom.extensions.builtins.readings.instrument:KIND"
+
+# One supervisor thread per started instrument: claim, session, journal, triggers.
+[[extension.provides]]
+kind = "service"
+name = "capture"
+entry = "axiom.extensions.builtins.readings.services.capture:CaptureService"
+description = "Holds each started readings instrument once and journals every record it sends"
+deployment_profile = "edge"
+
+# Triggers (ADR-275 D6): a consumer's trigger is a package that declares a
+# [[readings_triggers]] block, or an `axiom.readings_triggers` entry point; both pass the
+# portfolio gate before import. No trigger ships here.
+
+# Skills: declared once as SkillSpecs in skills/__init__.py; the block below and each
+# skills/<verb>/SKILL.md are generated from them by `axi skills emit-md --ext readings`.
+
+# BEGIN axi-skills-emit-md (generated — do not edit)
+[[extension.provides]]
+kind = "skill"
+name = "readings.add"
+entry = "axiom.extensions.builtins.readings.skills.add:run"
+path = "skills/add"
+description = "Declare a readings instrument (a connector of kind readings: a sensor that sends numbers) and verify it. Writes the connector file with the reader's settings (for tcp_struct: host, port, the record's struct format, a name for each field and which field is the time) and the site's channel map, which says what each channel is and its unit. Refuses a channel the reader yields that the map does not declare, and one the map declares that the reader does not yield. Then reads the sensor for a few seconds; the instrument is declared even when that fails, and is not active until a verify passes."
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = []
+next_steps = [{ target = "readings.start", when = "ok", why = "start capturing the verified instrument" }, { target = "readings.diagnose", when = "error", why = "find the rung that fails and its exact fix" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.diagnose"
+entry = "axiom.extensions.builtins.readings.skills.diagnose:run"
+path = "skills/diagnose"
+description = "Find out why a readings instrument does not work, as a ladder whose first failing rung names the exact fix: declared, its reader registered, its channel map readable, its credential resolvable, then the kind's own rungs (for tcp_struct: the host resolves, the port accepts, a whole record arrives, its time reads as seconds since the epoch), then the channels against the map, then a few seconds of records. Contacts the sensor; changes nothing."
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.verify", when = "ok", why = "record a passing verify so the instrument is active" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.events"
+entry = "axiom.extensions.builtins.readings.skills.events:run"
+path = "skills/events"
+description = "What the triggers on the readings instruments saw, from each instrument's event journal, oldest first: each event's instrument, trigger and version, time, kind (an episode's started and ended share one incident key; occurred is a moment), severity, score and detail. Optionally one instrument, optionally since a time. Reads only."
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.status", when = "always", why = "see each instrument's triggers and their health" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.install"
+entry = "axiom.extensions.builtins.readings.skills.install:run"
+path = "skills/install"
+description = "Make readings capture come back after a reboot: register a capture service that captures every started instrument as a unit this machine's service manager starts at boot (a systemd user unit, launchd or Task Scheduler), pinned to this install's state directory, and start it. Refused where nothing would survive a reboot. Says whether a systemd unit will outlive the login."
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.status", when = "ok", why = "see that the service holds the started instruments" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.list"
+entry = "axiom.extensions.builtins.readings.skills.listing:run"
+path = "skills/list"
+description = "List the declared readings instruments with their reader, health and capture state; with kinds=true, the registered readers and their settings; with triggers=true, the triggers that can be attached (name, version, where each comes from, what it does) and any refused or declared twice, with the reason. Reads only."
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.status", when = "always", why = "see each instrument's capture and counters" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.revoke"
+entry = "axiom.extensions.builtins.readings.skills.revoke:run"
+path = "skills/revoke"
+description = "Remove a readings instrument: stop capturing it, release it, close any episode left open, and delete its declaration and what was recorded about it (the last verify, its session). Its journal of readings and its journal of events stay, and so does any login in the vault. Undo by adding the instrument again."
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = [{ id = "instrument-declared", description = "the instrument must be declared (a connector of kind readings)", fix = "declare it with `{cli} instrument readings add {name} --kind tcp_struct --host <host> --port <port> --format <struct format> --fields <a,b,c> --time <field> --channel-map <file>`; `{cli} instrument readings list` shows what is declared" }]
+next_steps = [{ target = "readings.list", when = "ok", why = "confirm it is gone" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.start"
+entry = "axiom.extensions.builtins.readings.skills.start:run"
+path = "skills/start"
+description = "Start capturing a verified readings instrument: mark it started and bring up a capture service that takes its claim, holds a session on the sensor, journals every record first and reconnects when it is lost. An instrument is captured whether or not a trigger is attached. Starting one that a live copy already holds is a no-op that says so."
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = [{ id = "instrument-declared", description = "the instrument must be declared (a connector of kind readings)", fix = "declare it with `{cli} instrument readings add {name} --kind tcp_struct --host <host> --port <port> --format <struct format> --fields <a,b,c> --time <field> --channel-map <file>`; `{cli} instrument readings list` shows what is declared" }, { id = "instrument-verified", description = "the instrument must have passed a verify: it is not active until its last verify passed", fix = "run `{cli} instrument readings verify {name}`; if it fails, `{cli} instrument readings diagnose {name}` names the rung and its fix" }]
+next_steps = [{ target = "readings.status", when = "ok", why = "watch its counters advance" }, { target = "readings.diagnose", when = "error", why = "find the rung that fails and its exact fix" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.status"
+entry = "axiom.extensions.builtins.readings.skills.status:run"
+path = "skills/status"
+description = "Every readings instrument's capture as it is now: health (ready, degraded, failed, unmounted), state, the process holding it, records journaled, rate, the last record's age, reconnects, partial records, repeats dropped, the sensor's clock against this machine's, the journal (records, bytes, dropped, refused), each trigger's health, the last verify, and any error with its fix. Credentials are never shown, only the reference to them. Answers 'is the console feed alive'. Reads only."
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.diagnose", when = "always", why = "find out why an instrument is degraded or failed" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.stop"
+entry = "axiom.extensions.builtins.readings.skills.stop:run"
+path = "skills/stop"
+description = "Stop capturing a readings instrument: clear its started mark; the copy holding it closes its session, closes its triggers' episodes and releases the claim within the drain time. Stopping one that is not running says so."
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.status", when = "ok", why = "confirm nothing holds it" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.uninstall"
+entry = "axiom.extensions.builtins.readings.skills.uninstall:run"
+path = "skills/uninstall"
+description = "Stop the boot-time readings capture service and remove its unit. Started instruments stay started; after this they are captured only by `instrument readings start` until the service is installed again."
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+next_steps = [{ target = "readings.status", when = "ok", why = "see which started instruments nothing captures now" }]
+
+[[extension.provides]]
+kind = "skill"
+name = "readings.verify"
+entry = "axiom.extensions.builtins.readings.skills.verify:run"
+path = "skills/verify"
+description = "Read a declared readings instrument's sensor for a few seconds, as capture does, and record what it sent: the records read, their rate, each channel with its unit, the sensor's clock against this machine's (never corrected) and how long the first record took. Checks the channels against the channel map first. A pass makes the instrument active; a failure records the classified error and its fix."
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = [{ id = "instrument-declared", description = "the instrument must be declared (a connector of kind readings)", fix = "declare it with `{cli} instrument readings add {name} --kind tcp_struct --host <host> --port <port> --format <struct format> --fields <a,b,c> --time <field> --channel-map <file>`; `{cli} instrument readings list` shows what is declared" }]
+next_steps = [{ target = "readings.start", when = "ok", why = "start capturing it" }, { target = "readings.diagnose", when = "error", why = "find the rung that fails and its exact fix" }]
+# END axi-skills-emit-md
+
+# ADR-182: a new copy starts beside the old, reads the sensor while it waits on each
+# claim, and takes over as the old copy releases it, writing what it read less what the
+# old copy wrote (spec-readings §Design). Two copies never both hold one instrument.
+[extension.availability]
+switch = "overlap"
+readiness = "process"
+drain_s = 10
+migrations = "none"
+single_flight = true
+verified_by = "tests/test_an_update_loses_no_reading_and_writes_none_twice.py"
