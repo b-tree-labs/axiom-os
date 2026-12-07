@@ -1,0 +1,48 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+[extension]
+name = "next"
+version = "0.1.0"
+description = "What a person would plausibly do next: up to five ranked offers from what they are looking at, who they are and their recent work — one list for the chat home, the chat slide-out, the CLI and MCP."
+license = "Apache-2.0"
+owner = "b-tree-labs"
+aeos_version = "0.2.0"
+chain_level = "B"
+builtin = true
+
+[extension.compatibility]
+python = ">= 3.11"
+axiom = ">= 0.10"
+
+[[extension.provides]]
+kind = "cmd"
+noun = "next"
+entry = "axiom.extensions.builtins.next.cli:main"
+description = "What you would plausibly do next, ranked, with why"
+
+# POST /api/v1/next — the cards under the chat home's composer and the slide-out's.
+[[extension.provides]]
+kind = "api"
+subpath = "/next"
+entry = "axiom.extensions.builtins.next.api:register_routes"
+description = "Ranked next-step offers for the chat surfaces"
+
+# AXI's standing background work for the chat home (spec "The chat home"): every 15 minutes,
+# rebuild gold.reader_home_context for each reader active in the last 28 days. Hosted, so the
+# scheduler host binds this package's skills; the scheduler fires only while it holds the node's
+# lease, so two hosts never both write. One attempt: the next tick is the retry.
+[[extension.schedule]]
+name = "next_cards_refresh"
+description = "Keep each active reader's chat home cards fresh"
+cadence = { kind = "interval", interval_seconds = 900 }
+action = "next.cards_refresh"
+params = {}
+hosted = true
+classification_ceiling = "internal"
+raci_default = "autonomous"
+retry = { max_attempts = 1 }
+
+[extension.mcp]
+enabled = true

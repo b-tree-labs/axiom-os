@@ -1,0 +1,42 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+# mcp: not-applicable -- slice A0 is a contract (types and pure functions); it has no skills, tools or commands to publish
+[extension]
+name = "workloads"
+version = "0.1.0"
+description = "One path for delegated work: a workload is offered, admitted, matched to an execution target, placed as a run and recorded. This slice is the contract only: the five forms, the workload record, needs and targets, the backend interface and kind declarations."
+license = "Apache-2.0"
+owner = "b-tree-labs"
+aeos_version = "0.1.0"
+builtin = true
+
+[extension.compatibility]
+python = ">= 3.11"
+axiom = ">= 0.10"
+
+# No measured or modelled values are produced: every number here is a declared limit.
+[extension.uncertainty]
+posture = "not-applicable"
+
+# AEOS section 6.2 asks every extension for one provides block. The only thing this
+# slice has that is one is the test double of the isolation backend interface
+# (ADR-297 D5: "isolation backends are adapters with four calls"). It starts
+# nothing and reaches nothing. No skill, command, service or schedule exists in
+# this slice, and the federation block is absent, so nothing is exposed to peers
+# and no workload kind is accepted from one (`accepts_workloads` defaults to empty).
+[[extension.provides]]
+kind = "adapter"
+integration = "workloads-fake-backend"
+entry = "axiom.extensions.builtins.workloads.adapters.fake:FakeBackend"
+description = "A scripted test double of the isolation backend interface (submit, poll, cancel, collect). Runs nothing."
+
+# Slice A2: the first real provider of the backend interface. One hardened container per
+# run through the local container engine, under one cap. It holds no credential, opens no
+# connection and listens for nothing; nothing calls it until admission (A1) places a run.
+[[extension.provides]]
+kind = "adapter"
+integration = "workloads-container-backend"
+entry = "axiom.extensions.builtins.workloads.adapters.container:ContainerBackend"
+description = "One wiped container per run on the node: no privilege, no capability, read-only root, no network unless egress is declared, cpu, memory and process limits, declared outputs only."
