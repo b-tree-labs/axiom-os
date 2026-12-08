@@ -1,0 +1,432 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+[extension]
+name = "hygiene"
+version = "0.5.0"
+description = "Resource stewardship, vitals monitoring, retention, infra cleanup. CLI noun is `hygiene` (purpose); KEEL owns it (ADR-230)."
+license = "Apache-2.0"
+owner = "b-tree-labs"
+aeos_version = "0.1.0"
+builtin = true
+
+[extension.compatibility]
+python = ">= 3.11"
+axiom = ">= 0.10"
+
+# No agent persona here. TIDY was retired into KEEL on 2026-12-01 (ADR-230):
+# KEEL (the `node` extension) declares `hygiene` among its namespaces and
+# extensions, so these skills and tools are KEEL's, tagged [KEEL], and an
+# addressed `@tidy` is answered by KEEL with a one-line note.
+
+# `axi hygiene` — the deterministic CLI surface (purpose-named per the
+# 2026-05-30 noun-convention policy; was `axi tidy` pre-migration).
+# Each verb is a thin wrapper that invokes a registered skill function
+# per ADR-056.
+[[extension.provides]]
+kind = "cmd"
+noun = "hygiene"
+entry = "axiom.extensions.builtins.hygiene.cli:main"
+description = "Hygiene: status / list / stat / clean / purge / diagnose / discover / propose / approve / deny"
+tier = "core"
+intent_groups = ["maintain"]
+verb_overrides = { purge = { tier = "advanced" }, diagnose = { tier = "internal" } }
+
+# Skills — invocable through axiom.infra.skills.SkillRegistry per
+# ADR-056. CLI verbs (above) are 1:1 thin wrappers. Namespace = CLI
+# noun (`hygiene`) → skill names `hygiene.<verb>`.
+
+[[extension.provides]]
+kind = "skill"
+name = "status"
+entry = "axiom.extensions.builtins.hygiene.skills:status"
+path = "agents/keel/skills/status.md"
+description = "Snapshot: base path, disk free, active entries, pressure"
+
+[[extension.provides]]
+kind = "skill"
+name = "ls"
+entry = "axiom.extensions.builtins.hygiene.skills:ls"
+path = "agents/keel/skills/ls.md"
+description = "Table of all tracked entries"
+
+[[extension.provides]]
+kind = "skill"
+name = "list"
+entry = "axiom.extensions.builtins.hygiene.skills:list_"
+path = "agents/keel/skills/list.md"
+description = "List worktrees / branches (positional resource)"
+
+[[extension.provides]]
+kind = "skill"
+name = "stat"
+entry = "axiom.extensions.builtins.hygiene.skills:stat"
+path = "agents/keel/skills/stat.md"
+description = "Stat vitals / health / ci / drift / retention / git / docs / repo / capabilities / disk (positional resource); disk is the disk-pressure ladder"
+
+[[extension.provides]]
+kind = "skill"
+name = "clean"
+entry = "axiom.extensions.builtins.hygiene.skills:clean"
+path = "agents/keel/skills/clean.md"
+description = "Sweep expired + orphaned entries"
+
+[[extension.provides]]
+kind = "skill"
+name = "purge"
+entry = "axiom.extensions.builtins.hygiene.skills:purge"
+path = "agents/keel/skills/purge.md"
+description = "Delete all scratch entries (confirmation prompt)"
+
+[[extension.provides]]
+kind = "skill"
+name = "diagnose"
+entry = "axiom.extensions.builtins.hygiene.skills:diagnose"
+path = "agents/keel/skills/diagnose.md"
+description = "Trigger LLM diagnosis (KEEL persona; requires gateway)"
+
+[[extension.provides]]
+kind = "skill"
+name = "discover"
+entry = "axiom.extensions.builtins.hygiene.skills:discover"
+path = "agents/keel/skills/discover.md"
+description = "Discover hygiene candidates needing approval"
+
+[[extension.provides]]
+kind = "skill"
+name = "propose"
+entry = "axiom.extensions.builtins.hygiene.skills:propose"
+path = "agents/keel/skills/propose.md"
+description = "Propose a hygiene action for RACI approval"
+
+[[extension.provides]]
+kind = "skill"
+name = "approve"
+entry = "axiom.extensions.builtins.hygiene.skills:approve"
+path = "agents/keel/skills/approve.md"
+description = "Approve a pending hygiene proposal"
+
+[[extension.provides]]
+kind = "skill"
+name = "deny"
+entry = "axiom.extensions.builtins.hygiene.skills:deny"
+path = "agents/keel/skills/deny.md"
+description = "Deny a pending hygiene proposal"
+
+[[extension.provides]]
+kind = "skill"
+name = "reclaim"
+entry = "axiom.extensions.builtins.hygiene.skills.reclaim:run"
+path = "agents/keel/skills/reclaim.md"
+description = "Lanes that could be reclaimed (checkout gone or branch landed); proposes, never drops"
+
+
+[[extension.provides]]
+kind = "skill"
+name = "artifacts"
+entry = "axiom.extensions.builtins.hygiene.skills.artifacts:artifacts"
+path = "skills/artifacts/SKILL.md"
+description = "Inventory Actions artifacts and caches; delete inside policy by default (caps, kill switch, --dry-run)"
+
+[[extension.provides]]
+kind = "skill"
+name = "storage_tick"
+entry = "axiom.extensions.builtins.hygiene.skills.artifacts:storage_tick"
+path = "skills/artifacts/SKILL.md"
+description = "Daily PULSE tick: storage inventory, in-policy reclaim, 70%/85% HERALD alerts, Needs you if still over 85%"
+
+[[extension.provides]]
+kind = "skill"
+name = "storage_digest"
+entry = "axiom.extensions.builtins.hygiene.skills.artifacts:storage_digest"
+path = "skills/artifacts/SKILL.md"
+description = "Weekly Actions storage report through HERALD (always dry-run)"
+
+
+[[extension.provides]]
+kind = "skill"
+name = "report"
+entry = "axiom.extensions.builtins.hygiene.skills.report:run"
+path = "skills/report.py"
+description = "Tiered GitHub hygiene: stale-draft notices/labels/closes, notification cleanup, Packages inventory, leftover classification"
+
+# Daily storage check. Acts inside policy by default (hygiene.storage_enabled / caps).
+[[extension.schedule]]
+name = "hygiene_storage_tick_daily"
+description = "Read Actions artifact and cache usage, reclaim inside policy, alert at 70%/85%"
+cadence = { kind = "cron", cron = "0 13 * * *", tz = "UTC", jitter_seconds = 300 }
+action = "hygiene.storage_tick"
+classification_ceiling = "internal"
+raci_default = "autonomous"
+retry = { max_attempts = 2, backoff = "exponential", dedup_window_seconds = 3600 }
+
+[[extension.schedule]]
+name = "hygiene_storage_digest_weekly"
+description = "Send the weekly Actions storage hygiene report"
+cadence = { kind = "cron", cron = "0 15 * * 1", tz = "UTC", jitter_seconds = 300 }
+action = "hygiene.storage_digest"
+classification_ceiling = "internal"
+raci_default = "autonomous"
+retry = { max_attempts = 2, backoff = "exponential", dedup_window_seconds = 3600 }
+
+# Pre-existing skill specs (kept; renamed from `worktree-hygiene` /
+# `branch-hygiene` to align with the verb-resource grammar).
+
+[[extension.provides]]
+kind = "skill"
+name = "github_tick"
+entry = "axiom.extensions.builtins.hygiene.skills.report:github_tick"
+path = "skills/report.py"
+description = "Daily GitHub hygiene: stale-draft notices, bot/hygiene draft closes after notice, mark merged/closed notifications read"
+
+[[extension.schedule]]
+name = "hygiene_github_tick_daily"
+description = "Act on stale drafts and merged/closed notifications, then post a HERALD digest"
+cadence = { kind = "cron", cron = "30 13 * * *", tz = "UTC", jitter_seconds = 300 }
+action = "hygiene.github_tick"
+classification_ceiling = "internal"
+raci_default = "autonomous"
+retry = { max_attempts = 2, backoff = "exponential", dedup_window_seconds = 3600 }
+
+[[extension.provides]]
+kind = "skill"
+name = "worktree_pile"
+entry = "axiom.extensions.builtins.hygiene.skills.worktree_pile:run"
+path = "agents/keel/skills/worktree-hygiene.md"
+description = "Daily workspace sweep: what each worktree needs (W1-W9), HERALD alert when work is unpreserved, unlabelled or piling; reports only"
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+
+# hosted = true: only the host that runs the scheduler registers this, so one node sweeps.
+[[extension.schedule]]
+name = "hygiene_worktree_pile_daily"
+description = "Sweep the workspace for piling worktrees and tell a person what needs them"
+cadence = { kind = "cron", cron = "45 13 * * *", tz = "UTC", jitter_seconds = 300 }
+action = "hygiene.worktree_pile"
+params = {}
+hosted = true
+classification_ceiling = "internal"
+raci_default = "autonomous"
+retry = { max_attempts = 2, backoff = "exponential", dedup_window_seconds = 3600 }
+
+[[extension.provides]]
+kind = "skill"
+name = "worktree-hygiene"
+path = "agents/keel/skills/worktree-hygiene.md"
+description = "identify and propose removal of stale git worktrees with cited evidence"
+
+[[extension.provides]]
+kind = "skill"
+name = "branch-hygiene"
+path = "agents/keel/skills/branch-hygiene.md"
+description = "prune merged local/remote branches; archive-before-delete (reversible)"
+
+[[extension.provides]]
+kind = "skill"
+name = "doc-hygiene"
+path = "agents/keel/skills/doc-hygiene.md"
+description = "audit docs/ against doc-standards.md and propose relocations/renames with cited evidence"
+
+# Hooks
+[[extension.provides]]
+kind = "hook"
+events = ["keel.pressure_critical"]
+entry = "axiom.extensions.builtins.hygiene.subscriber:handle_pressure"
+fail_mode = "warn"
+description = "diagnose critical pressure events"
+
+[[extension.provides]]
+kind = "hook"
+events = ["keel.leak_detected"]
+entry = "axiom.extensions.builtins.hygiene.subscriber:handle_leak"
+fail_mode = "warn"
+description = "diagnose leak events"
+
+[[extension.provides]]
+kind = "hook"
+events = ["keel.sweep_failed"]
+entry = "axiom.extensions.builtins.hygiene.subscriber:handle_sweep_failure"
+fail_mode = "warn"
+description = "diagnose cleanup failures"
+
+# Pre-AEOS bridge sections.
+[agent]
+default_consent = "core"  # local repo and doc hygiene; reads the tree, writes its own report
+heartbeat_interval = 300
+startup = "daemon"
+heartbeat_command = "hygiene stat health --json"
+
+# [sender] — ADR-066 servant-naming render metadata. HERALD renders
+# this as the locale-appropriate possessive surface ("Ben's KEEL {version}")
+# on every channel. TIDY is retired into KEEL (ADR-230), so hygiene's
+# notices come from KEEL.
+[sender]
+display_name = "KEEL"
+
+# Aggregated MCP surface (spec-builtin-mcp-server.md §6.3): the read-only
+# resource-steward status tool from mcp_handlers.py. Mutation paths
+# (clean/purge) stay CLI-only until Phase 4 wires write policy per spec §8.
+# Prefix per spec §6.5 (axiom_<name>_ext).
+[[extension.provides]]
+kind = "tool"
+# Namespaced: the chat manifest-tool scan (chat/tools.py) keys on the bare
+# provides name, and a generic "status" would collide across extensions.
+# The MCP name stays the spec §6.5 form via the mcp_name override below.
+name = "hygiene_status"
+entry = "axiom.extensions.builtins.hygiene.mcp_handlers:status"
+description = "Resource-steward snapshot: disk pressure, leak detection, active scratch-space ledger."
+idempotent = true
+side_effects = "reads_file"
+
+[extension.mcp]
+enabled = true
+prefix = "axiom_hygiene_ext"
+
+[[extension.mcp.tool]]
+name = "hygiene_status"
+mcp_name = "axiom_hygiene_ext__status"
+
+# BEGIN axi-skills-emit-md (generated — do not edit)
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.artifacts"
+entry = "axiom.extensions.builtins.hygiene.skills.artifacts:artifacts"
+path = "skills/artifacts"
+description = "Inventory Actions artifacts and caches and delete inside policy by default (caps, kill switch; --dry-run reports only)"
+risk = "destructive"
+side_effects = true
+idempotent = false
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.diagnose"
+entry = "axiom.extensions.builtins.hygiene.skills:run_diagnose"
+path = "skills/diagnose"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.discover"
+entry = "axiom.extensions.builtins.hygiene.skills:run_discover"
+path = "skills/discover"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.disk_watch"
+entry = "axiom.extensions.builtins.hygiene.skills:_disk_watch"
+path = "skills/disk_watch"
+description = "Take the disk-pressure ladder reading, notify a person on a change of rung, and save it for the status line (the node timer's verb)"
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.github_tick"
+entry = "axiom.extensions.builtins.hygiene.skills.report:github_tick"
+path = "skills/github_tick"
+description = "PULSE tick: act on stale drafts and merged/closed notifications, then digest"
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.list"
+entry = "axiom.extensions.builtins.hygiene.skills:list_"
+path = "skills/list"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.ls"
+entry = "axiom.extensions.builtins.hygiene.skills:run_ls"
+path = "skills/ls"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.reclaim"
+entry = "axiom.extensions.builtins.hygiene.skills.reclaim:run"
+path = "skills/reclaim"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.report"
+entry = "axiom.extensions.builtins.hygiene.skills.report:run"
+path = "skills/report"
+description = "Tiered GitHub hygiene: stale-draft notices and labels, close bot/KEEL drafts after notice, mark merged/closed notifications read; everything else becomes a Needs you request"
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.stat"
+entry = "axiom.extensions.builtins.hygiene.skills:stat"
+path = "skills/stat"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.status"
+entry = "axiom.extensions.builtins.hygiene.skills:run_status"
+path = "skills/status"
+description = ""
+side_effects = false
+idempotent = true
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.storage_digest"
+entry = "axiom.extensions.builtins.hygiene.skills.artifacts:storage_digest"
+path = "skills/storage_digest"
+description = "Weekly KEEL storage report through HERALD (always a report, never a delete)"
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.storage_tick"
+entry = "axiom.extensions.builtins.hygiene.skills.artifacts:storage_tick"
+path = "skills/storage_tick"
+description = "PULSE daily tick: reclaim in-policy Actions artifacts and caches unless the kill switch or --dry-run is on"
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "hygiene.worktree_pile"
+entry = "axiom.extensions.builtins.hygiene.skills.worktree_pile:run"
+path = "skills/worktree_pile"
+description = "Daily workspace sweep for piling worktrees; alerts a person through HERALD, never removes anything"
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+# END axi-skills-emit-md
