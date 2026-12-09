@@ -1,0 +1,192 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+"""Axiom keeps its macOS background items few, stable and explained.
+
+macOS raises a "Background Items Added" notice whenever a launch agent's file is
+written or loaded, one per agent, named after the program it runs ("python3.14",
+"bash"). An install had collected seven Axiom launch agents, two of them the same
+service under an old and a new package name, and plist writers that rewrote their
+file (one with a timestamp inside) on every run. The result was a stream of
+notices nobody could trace back to Axiom.
+
+The repair is conservative. It removes only an old-name duplicate of a service the
+platform's service manager runs under the current name, with the same program. It
+never touches a launch agent Axiom did not write; it lists it. Writers rewrite
+nothing when nothing changed. One plain summary is printed when something changed.
+"""
+
+from __future__ import annotations
+
+import plistlib
+from pathlib import Path
+
+import pytest
+
+from axiom.infra import launch_agents as la
+
+CURRENT = "axiom-os-lm"
+VENV_BIN = "/venv/bin"
+
+
+def _write(d: Path, label: str, args: list[str]) -> Path:
+    p = d / f"{label}.plist"
+    p.write_bytes(plistlib.dumps({"Label": label, "ProgramArguments": args}))
+    return p
+
+
+@pytest.fixture
+def agents_dir(tmp_path):
+    d = tmp_path / "LaunchAgents"
+    d.mkdir()
+    return d
+
+
+def _survey(d):
+    return la.survey(d, current_package=CURRENT, venv_bin=VENV_BIN)
+
+
+# LA-1
+def test_an_old_name_copy_of_a_current_service_is_found_as_a_duplicate(agents_dir):
+    _write(agents_dir, "com.axiom-os-lm.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    old = _write(agents_dir, "com.axiom.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    plan = _survey(agents_dir)
+    assert [a.path for a in plan.duplicates] == [old]
+    assert plan.duplicates[0].name == "ollama"
+
+
+# LA-2
+def test_a_copy_running_a_different_program_is_not_a_duplicate(agents_dir):
+    _write(agents_dir, "com.axiom-os-lm.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    _write(agents_dir, "com.axiom.ollama", ["/usr/local/bin/ollama", "serve"])
+    assert _survey(agents_dir).duplicates == []
+
+
+# LA-3
+def test_an_old_name_agent_with_no_current_twin_is_kept(agents_dir):
+    _write(agents_dir, "com.axiom.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    assert _survey(agents_dir).duplicates == []
+
+
+# LA-4
+def test_an_agent_axiom_did_not_write_is_listed_and_never_removed(agents_dir):
+    _write(agents_dir, "com.axiom-os-lm.background-service", [f"{VENV_BIN}/Axiom-Background-Service"])
+    _write(agents_dir, "com.axiom.schedule.memory-sync", ["/bin/sh", "-c", f"{VENV_BIN}/axi connector sync run"])
+    _write(agents_dir, "com.axiom.fleet-report", ["/bin/bash", "-lc", "/Users/x/.axi/fleet-report.sh"])
+    _write(agents_dir, "com.example.unrelated", ["/usr/bin/true"])
+    plan = _survey(agents_dir)
+    assert plan.duplicates == []
+    assert [a.label for a in plan.not_ours] == ["com.axiom.fleet-report"]
+    assert "com.example.unrelated" not in [a.label for a in plan.ours + plan.not_ours]
+
+
+# LA-5
+def test_repair_unloads_then_deletes_only_the_duplicates(agents_dir):
+    keep = _write(agents_dir, "com.axiom-os-lm.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    old = _write(agents_dir, "com.axiom.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    mine = _write(agents_dir, "com.axiom.fleet-report", ["/bin/bash", "/Users/x/.axi/fleet-report.sh"])
+    unloaded = []
+    report = la.repair(agents_dir, current_package=CURRENT, venv_bin=VENV_BIN,
+                       unload=lambda p: unloaded.append(p.name))
+    assert unloaded == [old.name] and not old.exists()
+    assert keep.exists() and mine.exists()
+    assert report.removed == ["ollama"] and report.not_ours == ["com.axiom.fleet-report"]
+
+
+# LA-6
+def test_one_plain_summary_only_when_something_changed():
+    assert la.summary(la.RepairReport(removed=[], not_ours=["com.axiom.fleet-report"])) is None
+    text = la.summary(la.RepairReport(removed=["ollama"],
+                                      not_ours=["com.axiom.fleet-report", "com.axiom.memory.capture"]))
+    assert text == (
+        "Axiom tidied its background services: removed 1 duplicate (ollama, an older copy). "
+        "2 background items were not created by Axiom and were left as they are: "
+        "com.axiom.fleet-report, com.axiom.memory.capture."
+    )
+    assert "\n" not in text
+
+
+# LA-7
+def test_the_scheduler_plist_renders_the_same_bytes_every_time():
+    from axiom.cli.scheduling.launchd import LaunchdBackend
+
+    b = LaunchdBackend()
+    one = b.render(schedule_name="memory-sync", cron="*/15 * * * *", command="axi connector sync run")
+    two = b.render(schedule_name="memory-sync", cron="*/15 * * * *", command="axi connector sync run")
+    assert one == two and "Generated by" not in one
+
+
+# LA-8
+def test_the_local_runner_does_not_rewrite_an_unchanged_file(tmp_path):
+    from axiom.cli.scheduling.local import LocalRunner
+
+    p = tmp_path / "a.plist"
+    r = LocalRunner()
+    r.write_file(str(p), "same")
+    before = p.stat().st_mtime_ns
+    import time
+
+    time.sleep(0.01)
+    r.write_file(str(p), "same")
+    assert p.stat().st_mtime_ns == before
+
+
+# LA-9
+def test_the_memory_heartbeat_install_skips_write_and_load_when_unchanged(tmp_path, monkeypatch):
+    from axiom.extensions.builtins.memory import heartbeat_install as hb
+
+    monkeypatch.setattr(hb.runtime_record, "probe_verb", lambda *a: (True, ""))
+    monkeypatch.setattr(hb.runtime_record, "record_runtime", lambda *a: None)
+    loads = []
+    monkeypatch.setattr(hb, "_launchctl_load", lambda p: loads.append(p) or (True, "loaded"))
+    monkeypatch.setattr(hb, "_is_loaded", lambda p: True)
+    plist = tmp_path / "hb.plist"
+    kw = dict(axi_binary="/venv/bin/axi", plist_path=plist, log_dir=tmp_path / "logs")
+    hb.install_heartbeat_plist(**kw)
+    first = plist.stat().st_mtime_ns
+    second = hb.install_heartbeat_plist(**kw)
+    assert len(loads) == 1, "an unchanged, loaded agent is not loaded again"
+    assert plist.stat().st_mtime_ns == first
+    assert second["action"] == "unchanged"
+
+
+# LA-10
+def test_doctor_lists_duplicates_and_items_axiom_did_not_write(agents_dir, monkeypatch):
+    from axiom.cli import doctor
+
+    _write(agents_dir, "com.axiom-os-lm.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    _write(agents_dir, "com.axiom.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    _write(agents_dir, "com.axiom.fleet-report", ["/bin/bash", "/Users/x/.axi/fleet-report.sh"])
+    monkeypatch.setattr(la, "default_dir", lambda: agents_dir)
+    monkeypatch.setattr(la, "current_package", lambda: CURRENT)
+    result = doctor.check_launch_agents()
+    assert result.status.name == "WARNING"
+    assert "ollama" in result.summary and "com.axiom.fleet-report" in result.summary
+    assert "agents register" in (result.fix_hint or "")
+
+
+# LA-11
+def test_the_legacy_cleanup_removes_the_duplicate_and_returns_one_summary(tmp_path, monkeypatch):
+    from axiom.extensions.builtins.agents import cli as agents_cli
+    from axiom.infra import branding as _branding
+
+    home = tmp_path / "home"
+    d = home / "Library" / "LaunchAgents"
+    d.mkdir(parents=True)
+    monkeypatch.setattr(Path, "home", classmethod(lambda cls: home))
+    monkeypatch.setattr("platform.system", lambda: "Darwin")
+    monkeypatch.setattr(_branding, "get_branding", lambda: type("B", (), {"package_name": CURRENT})())
+    monkeypatch.setattr(_branding, "discover_portfolio_members", lambda: [])
+    unloaded = []
+    monkeypatch.setattr(la, "_launchctl_unload", lambda p: unloaded.append(p.name))
+    _write(d, "com.axiom-os-lm.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    old = _write(d, "com.axiom.ollama", ["/opt/homebrew/bin/ollama", "serve"])
+    _write(d, "com.axiom.fleet-report", ["/bin/bash", "/Users/x/.axi/fleet-report.sh"])
+
+    results = agents_cli._cleanup_legacy_launchd()
+
+    assert not old.exists() and unloaded == [old.name]
+    tidy = [r for r in results if r.agent_name == agents_cli.TIDY_SUMMARY]
+    assert len(tidy) == 1 and tidy[0].note.startswith("Axiom tidied its background services")
+    assert "com.axiom.fleet-report" in tidy[0].note
+    assert agents_cli._cleanup_legacy_launchd() == [], "a second run changes nothing and says nothing"

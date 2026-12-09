@@ -1,0 +1,55 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+# Corral (ADR-294, docs/specs/spec-model-corral.md): the one registry of what Axiom can run, and the
+# one lookup every caller uses. This slice is the thin core: records, kinds, artifact pointers,
+# lifecycle, the lookup contract with its receipt, and the read verbs. Registration, promotion,
+# bundle import and node approval are a person's acts and are not projected as agent tools.
+[extension]
+name = "corral"
+version = "0.1.0"
+description = "One registry of what Axiom can run (trained models, input models, codes, execution targets, recipes) and one lookup with a strict and a ranked policy; every lookup writes a receipt."
+license = "Apache-2.0"
+owner = "b-tree-labs"
+aeos_version = "0.2.0"
+chain_level = "B"
+builtin = true
+
+[extension.compatibility]
+python = ">= 3.11"
+axiom = ">= 0.10"
+
+# No measured or modelled values are produced: records hold declared and derived facts, and a
+# strict kind's uncertainty is computed by axiom.uncertainty in the kind's own policy.
+[database]
+needs_schema = true
+migrations_path = "migrations"
+
+[extension.uncertainty]
+posture = "not-applicable"
+
+# Kinds are declared as adapters with integration "corral-kind" (spec 3.1). The core kind,
+# axiom:record, is a record of any type with only its core fields.
+[[extension.provides]]
+kind = "adapter"
+integration = "corral-kind"
+entry = "axiom.extensions.builtins.corral.kinds:CORE_KIND_SPEC"
+description = "The core kind axiom:record: a record of any of the five types with only its core fields."
+
+[[extension.provides]]
+kind = "adapter"
+integration = "corral-kind"
+entry = "axiom.extensions.builtins.corral.llm_endpoint:SPEC"
+description = "axiom:llm-endpoint: a language model and the endpoints that serve it, ranked, with each endpoint's cache profile; read from the gateway's providers file by legacy:llm-config."
+
+[[extension.provides]]
+kind = "cmd"
+noun = "corral"
+entry = "axiom.extensions.builtins.corral.cli:main"
+description = "List and show what this node can run, list kinds, and run the one lookup"
+tier = "starter"
+intent_groups = ["operate"]
+
+[extension.mcp]
+enabled = true

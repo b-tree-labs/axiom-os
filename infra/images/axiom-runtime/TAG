@@ -1,0 +1,4 @@
+# The runtime image tag in values.yaml, and the sha256 of Dockerfile + entrypoint.sh + edge-run.sh
+# it was cut from. Change any of them and the test asks for a new tag: a host
+# that cached the old tag would otherwise run different files under one name.
+0.5.1 c53743df2ee602fd29950f81617d61e6babec720962124fa9ade84398e87e842
