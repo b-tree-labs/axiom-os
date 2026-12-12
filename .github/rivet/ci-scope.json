@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "label": "ci:full",
+  "risk": [
+    ".github/workflows/**",
+    ".github/actions/**",
+    ".github/scripts/**",
+    "scripts/testmon_*",
+    "scripts/ci_*",
+    "src/axiom/extensions/builtins/release/lander/**",
+    "src/axiom/extensions/builtins/release/*.py",
+    "tests/conftest.py",
+    "**/conftest.py",
+    "pyproject.toml",
+    "**/pyproject.toml",
+    "**/*.lock",
+    "**/package-lock.json",
+    "**/requirements*.txt"
+  ],
+  "docs": ["docs/**", "**/*.md"],
+  "groups": {
+    "migrations": [
+      "**/migrations/**",
+      "src/axiom/infra/db.py",
+      "tests/infra/test_every_extension_migrates_from_base.py",
+      "**/pyproject.toml",
+      ".github/workflows/ci.yml"
+    ],
+    "webapp": [
+      "src/axiom/extensions/builtins/app/**",
+      "src/axiom/extensions/builtins/webapp/**",
+      "src/axiom/extensions/builtins/webgate/**",
+      "src/axiom/extensions/builtins/flags/**",
+      "src/axiom/extensions/builtins/search/**",
+      "src/axiom/extensions/builtins/chat/**",
+      "src/axiom/extensions/builtins/library/**",
+      "src/axiom/extensions/builtins/charts/**",
+      "src/axiom/extensions/builtins/http/**",
+      "src/axiom/webauth/**",
+      "src/axiom/infra/variants.py",
+      "src/axiom/infra/switch.py",
+      ".github/workflows/ci.yml"
+    ]
+  }
+}

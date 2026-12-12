@@ -1,0 +1,25 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# Command names only the platform may hold in the chat "/" menu.
+#
+# A contributed command (a data kit's verb, an extension's skill) whose name or alias is one of
+# these is listed only under its namespaced form (/<site>:<name>, /<extension>:<name>); the
+# platform's own command keeps the short name. Every name the chat command registry holds,
+# aliases included, is reserved as well, read from the registry itself. The names below are
+# pinned here so they stay reserved even if a refactor stops registering one, or a branch that
+# adds one has not landed yet: they answer a held question or say where a question may go, and a
+# contributor must never be able to take them.
+#
+# Read by axiom.infra.command_menu, which `axi ext lint`, `axi data kit-check`, the chat command
+# catalog and the node check all use. This file is the only copy.
+
+names = [
+    "help",
+    "commands",
+    "answer-on-site",
+    "send-to-cloud",
+    "send-anyway",
+    "local-only",
+]

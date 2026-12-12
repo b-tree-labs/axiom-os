@@ -1,0 +1,72 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+name: "Axiom extension and kit check"
+description: >-
+  Runs `axi ext lint` on an extension and `axi data kit-check --static-only` on
+  a data kit, and fails the job on any error. Warnings are printed and pass.
+author: "B-Tree Labs"
+
+# The caller is src/axiom/cli/ext/templates/axiom-check.yml, which `axi ext init`
+# and `axi data kit-init` write. It is an action, not a reusable workflow, for the
+# reason rivet-land is: actions/ is in the public mirror and .github/workflows/ is not.
+
+inputs:
+  path:
+    description: "The extension or site repository root, relative to the workspace."
+    required: false
+    default: "."
+  axiom-spec:
+    description: "What pip installs to get `axi` (a pinned release: axiom-os-lm==X.Y.Z)."
+    required: false
+    default: "axiom-os-lm"
+  python-version:
+    description: "Python used to run the checks."
+    required: false
+    default: "3.13"
+
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+    - name: Install Axiom
+      shell: bash
+      env:
+        AXIOM_SPEC: ${{ inputs.axiom-spec }}
+      run: |
+        set -euo pipefail
+        python -m pip install --quiet "$AXIOM_SPEC"
+    - name: Check
+      shell: bash
+      env:
+        CHECK_PATH: ${{ inputs.path }}
+      run: |
+        set -euo pipefail
+        ran=0
+        if [ -f "$CHECK_PATH/axiom-extension.toml" ]; then
+          # Lint reads the directory's name as the extension's (AEOS030); a clone is named for
+          # its repository, so lint a copy named for the manifest's [extension].name.
+          name=$(python -c 'import sys, tomllib; print(tomllib.load(open(sys.argv[1], "rb"))["extension"]["name"])' "$CHECK_PATH/axiom-extension.toml")
+          target="$CHECK_PATH"
+          if [ "$(basename "$(cd "$CHECK_PATH" && pwd)")" != "$name" ]; then
+            target="$RUNNER_TEMP/axiom-check/$name"
+            mkdir -p "$(dirname "$target")"
+            cp -a "$CHECK_PATH/." "$target"
+          fi
+          echo "::group::axi ext lint"
+          axi ext lint "$target"
+          echo "::endgroup::"
+          ran=1
+        fi
+        if [ -f "$CHECK_PATH/data/kit.toml" ]; then
+          echo "::group::axi data kit-check --static-only"
+          axi data kit-check --static-only --dir "$CHECK_PATH"
+          echo "::endgroup::"
+          ran=1
+        fi
+        if [ "$ran" = 0 ]; then
+          echo "::error::no axiom-extension.toml and no data/kit.toml under $CHECK_PATH: nothing to check"
+          exit 1
+        fi
