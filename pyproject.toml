@@ -270,7 +270,7 @@ dev = [
     # 2.4.2 (2026-12-08) stores its data in new tables (test, file, fp), which
     # the shard merge (release/testmon_merge.py) does not read; hold below it
     # until the merge reads that layout.
-    "pytest-testmon>=2.1,<2.4.2",
+    "pytest-testmon>=2.1,<2.4.3",
     # Cross-process file lock used by the RAG integration tests to bootstrap
     # the pgvector schema exactly once across pytest-xdist workers. Was an
     # undeclared (transitively-present) import that reddened CI's integration
