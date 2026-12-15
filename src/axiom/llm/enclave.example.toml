@@ -1,0 +1,32 @@
+# The node-local enclave config (ADR-304 §5): an EXAMPLE with fake paths.
+#
+# The real file lives on the node only: `enclave.toml` in the node's state directory, or the file
+# AXIOM_ENCLAVE_CONFIG names, mode 0600, owned by the node's account. Never commit it: the paths can
+# themselves be sensitive. A file that exists but cannot be read makes the whole node an enclave.
+
+[node]
+# true: the whole node is an enclave; every model call routes local, with no classifier (rule 1).
+enclave = false
+
+# Each directory listed is an enclave: anything ingested from under it is labelled export-controlled,
+# and anything read from under it keeps a request local and taints its session (rule 2). Paths are
+# compared after resolving symbolic links.
+[[paths]]
+path = "/srv/example-enclave/project-a"
+note = "example only"
+
+[[paths]]
+path = "/srv/example-enclave/project-b"
+
+# A network location is an enclave the same way: anything fetched from under the prefix is labelled
+# export-controlled. A file:// URL is the same as its path (list those under [[paths]]).
+[[urls]]
+prefix = "https://enclave.example.org/project-a/"
+note = "example only"
+
+# Labelling rules (ADR-20261202-2240): everything is public unless a rule or a person tags it. A rule matches on any
+# of connector, corpus, repo or path (a glob), and names a non-public tier; it only ever tightens.
+[[label]]
+id = "example-corpus"
+corpus = "rag-example-restricted"
+tier = "export_controlled"
