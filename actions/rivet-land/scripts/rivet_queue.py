@@ -1,0 +1,867 @@
+#!/usr/bin/env python3
+"""RIVET's landing queue: what may land in this pass, in what order, and why not.
+
+The lander (``axiom-os-lm``) decides whether one pull request is clear to land. This module
+decides what the repository can take right now, and it is the last word before a merge:
+
+* **Only into the default branch.** A stacked pull request waits for its parent, is
+  retargeted to the parent's base once the parent merged (then brought up to date through
+  the update-branch API, never a push), or is held when its parent closed unmerged.
+* **Main green first.** Main's counted checks running or red means nothing lands; red names
+  the failing checks and the first red commit. A cancelled or flaky check on main is rerun
+  once first. A pull request labelled ``fixes-main`` may land alone while main is red.
+* **Batches.** At most ``batch_size`` pull requests land in one pass, oldest first, back to
+  back; the next batch waits for main's run on the new head.
+* **The real checks.** The base's required checks and the caller's ``land_checks`` count;
+  ``ignore_checks`` and RIVET's own never do. A cancelled or flaky counted check is rerun
+  once (run attempt 1) before the pull request is called red.
+* **Fresh holds.** Draft and hold labels are read again just before the merge.
+* **Proof.** After each merge the merge commit is checked to be on the default branch.
+* **A reason everywhere.** Every open pull request RIVET is not landing gets the reason as
+  its RIVET check summary and a row in the job summary.
+
+Every write here is a rerun, a retarget or an update-branch call; nothing pushes, and the
+merge itself stays the lander's, pinned to the head that passed.
+"""
+
+from __future__ import annotations
+
+import json
+import os
+import re
+import tempfile
+import urllib.parse
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+#: How a queue reason starts, so the wrapper can tell it from the lander's own reasons.
+QUEUE_TAG = "queued: "
+
+_SELF = re.compile(r"^\s*rivet\b", re.IGNORECASE)
+_PASS = {"SUCCESS", "SKIPPED", "NEUTRAL"}
+_INFRA = {"CANCELLED", "TIMED_OUT", "STARTUP_FAILURE", "STALE"}
+_PENDING_CONTEXT = {"PENDING", "EXPECTED", ""}
+
+#: A merge GitHub refused because something is still running is a wait, not a failure.
+_NOT_YET = (
+    re.compile(r"required status checks? .* (is|are) (queued|in progress|expected|pending)", re.I),
+    re.compile(r"base branch policy prohibits the merge", re.I),
+    re.compile(r"is not mergeable", re.I),
+    re.compile(r"head branch was modified", re.I),
+)
+
+ROW_FIELDS = ",".join(
+    (
+        "number",
+        "title",
+        "url",
+        "state",
+        "isDraft",
+        "baseRefName",
+        "headRefName",
+        "headRefOid",
+        "labels",
+        "mergeStateStatus",
+        "isCrossRepository",
+        "statusCheckRollup",
+    )
+)
+
+
+# --------------------------------------------------------------------------- config
+
+
+@dataclass(frozen=True)
+class QueueConfig:
+    enabled: bool = True
+    #: The real code checks, besides the base's required ones. Case-insensitive patterns.
+    land_checks: tuple[re.Pattern[str], ...] = ()
+    #: Checks that never count, even when required (a deploy smoke, a bot's job).
+    ignore_checks: tuple[re.Pattern[str], ...] = ()
+    #: Check names whose plain failure may clear on a rerun (``[reminders] rerun_check_names``).
+    flaky_checks: tuple[str, ...] = ()
+    batch_size: int = 4
+    hold_labels: tuple[str, ...] = ("do-not-merge", "hold", "on-hold", "on hold", "hold: owner review")
+    fix_main_label: str = "fixes-main"
+    #: A green branch behind the default branch, with a base older than this, is updated.
+    update_behind_hours: float = 24
+    update_per_pass: int = 3
+    #: A main head younger than this with no counted run yet is about to start one.
+    settle_minutes: float = 5
+
+
+def _compile(items: Iterable[str]) -> tuple[re.Pattern[str], ...]:
+    found: list[re.Pattern[str]] = []
+    for item in items:
+        text = str(item).strip()
+        if not text:
+            continue
+        try:
+            found.append(re.compile(text, re.IGNORECASE))
+        except re.error:
+            found.append(re.compile(re.escape(text), re.IGNORECASE))
+    return tuple(found)
+
+
+def _split(text: str) -> list[str]:
+    return [part.strip() for part in re.split(r"[\n,]", text or "") if part.strip()]
+
+
+def _int(value: object, default: int, *, low: int = 0) -> int:
+    try:
+        number = int(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+    return number if number >= low else default
+
+
+def _float(value: object, default: float) -> float:
+    try:
+        number = float(str(value).strip())
+    except (TypeError, ValueError):
+        return default
+    return number if number > 0 else default
+
+
+def load_queue_config(
+    data: Mapping[str, object], env: Mapping[str, str], *, flaky: tuple[str, ...]
+) -> QueueConfig:
+    """Defaults, then ``[queue]`` in the config, then the action's inputs (``RIVET_*``)."""
+    table = data.get("queue") if isinstance(data, Mapping) else None
+    table = table if isinstance(table, Mapping) else {}
+    defaults = QueueConfig()
+
+    def pick(key: str, env_key: str) -> object:
+        raw = (env.get(env_key) or "").strip()
+        if raw:
+            return raw
+        return table.get(key)
+
+    def listed(key: str, env_key: str) -> list[str] | None:
+        raw = (env.get(env_key) or "").strip()
+        if raw:
+            return _split(raw)
+        value = table.get(key)
+        if isinstance(value, list):
+            return [str(item) for item in value]
+        if isinstance(value, str):
+            return _split(value)
+        return None
+
+    batch = _int(pick("batch_size", "RIVET_BATCH_SIZE"), defaults.batch_size)
+    holds = listed("hold_labels", "RIVET_HOLD_LABELS")
+    return QueueConfig(
+        enabled=batch > 0 and bool(table.get("enabled", True)),
+        land_checks=_compile(listed("land_checks", "RIVET_LAND_CHECKS") or ()),
+        ignore_checks=_compile(listed("ignore_checks", "RIVET_IGNORE_CHECKS") or ()),
+        flaky_checks=tuple(flaky),
+        batch_size=batch if batch > 0 else defaults.batch_size,
+        hold_labels=tuple(label.strip() for label in holds) if holds else defaults.hold_labels,
+        fix_main_label=str(table.get("fix_main_label") or defaults.fix_main_label),
+        update_behind_hours=_float(
+            pick("update_behind_hours", "RIVET_UPDATE_BEHIND_HOURS"), defaults.update_behind_hours
+        ),
+        update_per_pass=_int(table.get("update_per_pass"), defaults.update_per_pass),
+        settle_minutes=_float(table.get("settle_minutes"), defaults.settle_minutes),
+    )
+
+
+# --------------------------------------------------------------------------- checks
+
+
+@dataclass(frozen=True)
+class CheckRow:
+    name: str
+    #: pass, pending, fail or infra (cancelled, timed out, failed to start).
+    state: str
+    conclusion: str
+    run_id: str
+    started: str
+
+
+def _run_id(url: str) -> str:
+    match = re.search(r"/actions/runs/(\d+)", url or "")
+    return match.group(1) if match else ""
+
+
+def _row(item: Mapping[str, object]) -> CheckRow | None:
+    if not isinstance(item, Mapping):
+        return None
+    if item.get("__typename") == "StatusContext" or ("context" in item and "name" not in item):
+        name = str(item.get("context") or "")
+        state = str(item.get("state") or "").upper()
+        kind = "pending" if state in _PENDING_CONTEXT else "pass" if state == "SUCCESS" else "fail"
+        return CheckRow(name, kind, state, _run_id(str(item.get("targetUrl") or "")),
+                        str(item.get("startedAt") or item.get("createdAt") or ""))
+    name = str(item.get("name") or "")
+    status = str(item.get("status") or "").upper()
+    conclusion = str(item.get("conclusion") or "").upper()
+    if status != "COMPLETED" or not conclusion:
+        kind = "pending"
+    elif conclusion in _PASS:
+        kind = "pass"
+    elif conclusion in _INFRA:
+        kind = "infra"
+    else:
+        kind = "fail"
+    url = str(item.get("detailsUrl") or item.get("details_url") or item.get("html_url") or "")
+    started = str(item.get("startedAt") or item.get("started_at") or item.get("completedAt")
+                  or item.get("completed_at") or "")
+    return CheckRow(name, kind, conclusion, _run_id(url), started)
+
+
+def check_rows(rollup: object) -> list[CheckRow]:
+    """The latest run of each check name, from a GraphQL rollup or the REST check-runs list."""
+    latest: dict[str, CheckRow] = {}
+    for item in rollup if isinstance(rollup, list) else []:
+        row = _row(item)
+        if row is None or not row.name:
+            continue
+        seen = latest.get(row.name)
+        if seen is None or row.started >= seen.started:
+            latest[row.name] = row
+    return [latest[name] for name in sorted(latest)]
+
+
+def counts(name: str, required: Iterable[str], cfg: QueueConfig) -> bool:
+    """A check counts when it is required or a configured real check, and not ignored."""
+    if _SELF.search(name) or any(p.search(name) for p in cfg.ignore_checks):
+        return False
+    return name in set(required) or any(p.search(name) for p in cfg.land_checks)
+
+
+@dataclass(frozen=True)
+class Verdict:
+    state: str  # green, pending, retry, red
+    failing: tuple[CheckRow, ...] = ()
+    pending: tuple[CheckRow, ...] = ()
+    retry: tuple[CheckRow, ...] = ()
+
+
+def _flaky(name: str, cfg: QueueConfig) -> bool:
+    return any(item and item.lower() in name.lower() for item in cfg.flaky_checks)
+
+
+def verdict(
+    rows: list[CheckRow],
+    required: Iterable[str],
+    cfg: QueueConfig,
+    attempt_of: Callable[[str], int],
+    *,
+    retry_required: bool = True,
+) -> Verdict:
+    """Green, pending, red, or retry (a cancelled or flaky counted check on its first attempt).
+
+    ``retry_required`` False leaves required checks to tier 0, which reruns them itself.
+    An attempt that cannot be read is not retried: no loop on an unknown.
+    """
+    required = tuple(required)
+    failing: list[CheckRow] = []
+    pending: list[CheckRow] = []
+    retry: list[CheckRow] = []
+    for row in rows:
+        if not counts(row.name, required, cfg) or row.state == "pass":
+            continue
+        if row.state == "pending":
+            pending.append(row)
+            continue
+        retryable = row.state == "infra" or _flaky(row.name, cfg)
+        if retry_required is False and row.name in required:
+            retryable = False
+        if retryable and row.run_id and attempt_of(row.run_id) == 1:
+            retry.append(row)
+        else:
+            failing.append(row)
+    if failing:
+        return Verdict("red", tuple(failing), tuple(pending), ())
+    if retry:
+        return Verdict("retry", (), tuple(pending), tuple(retry))
+    if pending:
+        return Verdict("pending", (), tuple(pending), ())
+    return Verdict("green")
+
+
+def _names(rows: Iterable[CheckRow]) -> str:
+    return ", ".join(sorted({row.name for row in rows}))
+
+
+# --------------------------------------------------------------------------- holds and stacks
+
+
+def _labels(raw: object) -> list[str]:
+    found: list[str] = []
+    for item in raw if isinstance(raw, list) else []:
+        if isinstance(item, str):
+            found.append(item)
+        elif isinstance(item, Mapping) and item.get("name"):
+            found.append(str(item["name"]))
+    return found
+
+
+def held_reason(labels: Iterable[str], draft: bool, cfg: QueueConfig) -> str:
+    """Why a person's hold keeps this pull request from landing. Empty when none."""
+    if draft:
+        return "draft: RIVET lands it once it is marked ready for review"
+    wanted = {label.lower() for label in cfg.hold_labels}
+    hits = [label for label in labels if label.lower() in wanted]
+    if hits:
+        return f"held by the label {hits[0]}: RIVET lands it once the label is removed"
+    return ""
+
+
+@dataclass(frozen=True)
+class StackPlan:
+    action: str  # land, wait, retarget, hold
+    reason: str = ""
+    new_base: str = ""
+    parent: int = 0
+
+
+def stack_plan(base: str, default: str, parents: list[Mapping[str, object]]) -> StackPlan:
+    """What to do with a pull request whose base is ``base``, given the pull requests whose
+    head is that branch (newest first is not assumed)."""
+    if base == default:
+        return StackPlan("land")
+    rows = sorted(
+        (p for p in parents if isinstance(p, Mapping)),
+        key=lambda p: int(p.get("number") or 0),
+        reverse=True,
+    )
+    for parent in rows:
+        if str(parent.get("state") or "").upper() == "OPEN":
+            number = int(parent.get("number") or 0)
+            return StackPlan(
+                "wait",
+                f"stacked on #{number} ({base}): RIVET lands only into {default}; it retargets "
+                f"this one to {default} once #{number} lands",
+                parent=number,
+            )
+    for parent in rows:
+        if str(parent.get("state") or "").upper() == "MERGED":
+            number = int(parent.get("number") or 0)
+            return StackPlan(
+                "retarget",
+                f"parent #{number} landed",
+                new_base=str(parent.get("baseRefName") or default),
+                parent=number,
+            )
+    if rows:
+        number = int(rows[0].get("number") or 0)
+        return StackPlan(
+            "hold",
+            f"targets {base}, whose pull request #{number} closed without merging: retarget it "
+            f"to {default} by hand if its changes still belong (RIVET will not carry #{number}'s "
+            "commits in unreviewed)",
+            parent=number,
+        )
+    return StackPlan(
+        "hold",
+        f"targets {base}, not {default}, and no pull request lands {base}: RIVET lands only "
+        f"into {default}; retarget it to {default}",
+    )
+
+
+# --------------------------------------------------------------------------- outcomes
+
+
+def queue_outcome(status: str, reason: str) -> tuple[str, str]:
+    """A queue reason, or a merge GitHub refused while a check was still running, is a wait
+    for RIVET's next pass and not a decision for the owner."""
+    text = str(reason or "")
+    if text.startswith(QUEUE_TAG):
+        return "waiting", text
+    if status != "landed" and any(p.search(text) for p in _NOT_YET):
+        first = text.strip().splitlines()[0][:200] if text.strip() else ""
+        return (
+            "waiting",
+            f"{QUEUE_TAG}GitHub has not allowed the merge yet ({first}); RIVET tries again when "
+            "the next check finishes",
+        )
+    return status, text
+
+
+# --------------------------------------------------------------------------- the queue
+
+
+@dataclass(frozen=True)
+class Reason:
+    kind: str  # held or queued
+    text: str
+
+
+@dataclass
+class MainState:
+    state: str = "unknown"  # green, running, red, none, unknown
+    sha: str = ""
+    reason: str = ""
+    failing: tuple[str, ...] = ()
+    first_red: str = ""
+    first_red_pull: int = 0
+
+
+def _parse_time(value: object) -> datetime | None:
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment if moment.tzinfo else moment.replace(tzinfo=UTC)
+
+
+class Queue:
+    """One landing pass's queue. ``prepare`` first, then ``may_land`` and ``landed`` around
+    each merge, then ``publish``."""
+
+    def __init__(
+        self,
+        client: Callable[[list[str]], object],
+        repo: str,
+        cfg: QueueConfig,
+        *,
+        now: datetime,
+        required_reader: Callable[[str], tuple[str, ...]],
+        allowed: frozenset[str] = frozenset(),
+        foreign_labels: tuple[str, ...] = (),
+        writes: bool = True,
+    ) -> None:
+        self.client = client
+        self.repo = repo
+        self.cfg = cfg
+        self.now = now
+        self.required_reader = required_reader
+        self.allowed = frozenset(allowed)
+        self.foreign_labels = tuple(foreign_labels)
+        self.writes = writes
+        self.default = "main"
+        self.required = ()
+        self.main = MainState()
+        self.rows = {}
+        self.reasons = {}
+        self.excluded = set()
+        self.landed_numbers = []
+        self.alarms = []
+        self._attempts = {}
+        self._reran = set()
+        self._fix_landed = False
+
+    # ---- gh
+
+    def _gh(self, args: list[str]) -> tuple[bool, str]:
+        result = self.client(args)
+        code = int(getattr(result, "returncode", 1))
+        out = str(getattr(result, "stdout", "") or "")
+        err = str(getattr(result, "stderr", "") or "")
+        return code == 0, out if code == 0 else (err or out)
+
+    def _json(self, args: list[str]) -> object:
+        good, out = self._gh(args)
+        if not good:
+            return None
+        try:
+            return json.loads(out or "null")
+        except json.JSONDecodeError:
+            return None
+
+    def _attempt(self, run_id: str) -> int:
+        if run_id not in self._attempts:
+            good, out = self._gh(
+                ["api", f"repos/{self.repo}/actions/runs/{run_id}", "--jq", ".run_attempt"]
+            )
+            self._attempts[run_id] = _int(out, 0) if good else 0
+        return self._attempts[run_id]
+
+    def _rerun(self, run_id: str) -> bool:
+        if not (self.writes and "rerun" in self.allowed) or run_id in self._reran:
+            return False
+        good, _ = self._gh(["run", "rerun", run_id, "--repo", self.repo, "--failed"])
+        if not good:
+            good, _ = self._gh(["run", "rerun", run_id, "--repo", self.repo])
+        if good:
+            self._reran.add(run_id)
+            self._attempts[run_id] = 2
+        return good
+
+    def _update_branch(self, number: int, sha: str) -> bool:
+        good, out = self._gh(
+            ["api", "-X", "PUT", f"repos/{self.repo}/pulls/{number}/update-branch",
+             "-f", f"expected_head_sha={sha}"]
+        )
+        if not good:
+            print(f"#{number}: update-branch refused: {out.strip()[:200]}")
+        return good
+
+    # ---- main
+
+    def _read_main(self) -> MainState:
+        head = self._json(
+            ["api", f"repos/{self.repo}/commits/{self.default}", "--jq",
+             "{sha: .sha, date: .commit.committer.date}"]
+        )
+        if not isinstance(head, Mapping) or not head.get("sha"):
+            return MainState("unknown", reason="")
+        sha = str(head["sha"])
+        short = sha[:7]
+        runs = self._json(
+            ["api", f"repos/{self.repo}/commits/{sha}/check-runs?per_page=100", "--jq", ".check_runs"]
+        )
+        if not isinstance(runs, list):
+            return MainState("unknown", sha)
+        rows = [row for row in check_rows(runs) if counts(row.name, self.required, self.cfg)]
+        found = verdict(rows, self.required, self.cfg, self._attempt)
+        nxt = "the next batch lands when they pass"
+        if found.state == "retry":
+            names = []
+            for row in found.retry:
+                if self._rerun(row.run_id):
+                    names.append(row.name)
+            if names:
+                return MainState(
+                    "running", sha,
+                    f"main's checks are running on {short}: reran {', '.join(sorted(set(names)))} "
+                    f"on main once (cancelled or flaky); {nxt}",
+                )
+            found = Verdict("red", found.retry, found.pending, ())
+        if found.state == "pending":
+            return MainState(
+                "running", sha, f"main's checks are running on {short} ({_names(found.pending)}); {nxt}"
+            )
+        if found.state == "red":
+            failing = tuple(sorted({row.name for row in found.failing}))
+            state = MainState("red", sha, failing=failing)
+            state.first_red, state.first_red_pull = self._first_red(sha, failing)
+            origin = ""
+            if state.first_red:
+                origin = f" (first red commit {state.first_red[:7]}"
+                origin += f" from #{state.first_red_pull})" if state.first_red_pull else ")"
+            state.reason = (
+                f"main is red at {short}: {', '.join(failing)} failed{origin}; landing is paused "
+                f"until main is green. A pull request labelled {self.cfg.fix_main_label} may land alone"
+            )
+            return state
+        if not rows:
+            date = _parse_time(head.get("date"))
+            if date is not None and self.now - date < timedelta(minutes=self.cfg.settle_minutes):
+                return MainState(
+                    "running", sha, f"main's checks have not started on {short} yet; {nxt}"
+                )
+            return MainState("none", sha)
+        return MainState("green", sha)
+
+    def _first_red(self, head: str, failing: tuple[str, ...]) -> tuple[str, int]:
+        """Walk back from the head while the same checks fail: the oldest such commit."""
+        listed = self._json(
+            ["api", f"repos/{self.repo}/commits?sha={self.default}&per_page=8", "--jq", "[.[].sha]"]
+        )
+        shas = [str(item) for item in listed] if isinstance(listed, list) else [head]
+        first = head
+        for sha in shas:
+            if sha == head:
+                continue
+            runs = self._json(
+                ["api", f"repos/{self.repo}/commits/{sha}/check-runs?per_page=100", "--jq", ".check_runs"]
+            )
+            rows = {row.name: row for row in check_rows(runs)}
+            hit = [rows[name] for name in failing if name in rows]
+            if any(row.state in {"fail", "infra"} for row in hit):
+                first = sha
+                continue
+            break
+        pulls = self._json(["api", f"repos/{self.repo}/commits/{first}/pulls", "--jq", "[.[].number]"])
+        number = int(pulls[0]) if isinstance(pulls, list) and pulls else 0
+        return first, number
+
+    # ---- pull requests
+
+    def _read_rows(self, focus: int | None) -> list[dict]:
+        if focus is None:
+            raw = self._json(
+                ["pr", "list", "--repo", self.repo, "--state", "open", "--limit", "100",
+                 "--json", ROW_FIELDS]
+            )
+            return [row for row in raw if isinstance(row, dict)] if isinstance(raw, list) else []
+        raw = self._json(["pr", "view", str(focus), "--repo", self.repo, "--json", ROW_FIELDS])
+        return [raw] if isinstance(raw, dict) else []
+
+    def _set(self, number: int, kind: str, text: str) -> None:
+        self.reasons[number] = Reason(kind, text if kind == "held" else QUEUE_TAG + text.removeprefix(QUEUE_TAG))
+
+    def _stack(self, row: dict) -> None:
+        number = int(row["number"])
+        base = str(row.get("baseRefName") or "")
+        parents = self._json(
+            ["pr", "list", "--repo", self.repo, "--head", base, "--state", "all", "--limit", "5",
+             "--json", "number,state,baseRefName"]
+        )
+        plan = stack_plan(base, self.default, parents if isinstance(parents, list) else [])
+        self.excluded.add(number)
+        if plan.action == "wait":
+            self._set(number, "queued", plan.reason)
+            return
+        if plan.action == "hold":
+            self._set(number, "held", plan.reason)
+            return
+        if not (self.writes and "merge" in self.allowed):
+            self._set(number, "queued", f"{plan.reason}; RIVET retargets it to {plan.new_base} when it may act")
+            return
+        good, out = self._gh(["pr", "edit", str(number), "--repo", self.repo, "--base", plan.new_base])
+        if not good:
+            self._set(number, "held", f"{plan.reason}; retargeting to {plan.new_base} failed: {out.strip()[:160]}")
+            return
+        print(f"#{number}: retargeted {base} -> {plan.new_base} ({plan.reason})")
+        text = f"retargeted to {plan.new_base} after #{plan.parent} landed"
+        if plan.new_base != self.default:
+            self._set(number, "queued", f"{text}; it waits for {plan.new_base} to reach {self.default}")
+            return
+        if "update_branch" in self.allowed and self._update_branch(number, str(row.get("headRefOid") or "")):
+            self._set(number, "queued", f"{text}; brought up to date with {self.default}; lands after its checks pass")
+        else:
+            self._set(number, "queued", f"{text}; lands after its checks pass against {self.default}")
+
+    def _maybe_update(self, row: dict, updates: list[int]) -> bool:
+        if len(updates) >= self.cfg.update_per_pass:
+            return False
+        if not (self.writes and "update_branch" in self.allowed) or row.get("isCrossRepository"):
+            return False
+        if str(row.get("mergeStateStatus") or "").upper() in {"DIRTY", "BEHIND", "DRAFT"}:
+            return False
+        number = int(row["number"])
+        sha = str(row.get("headRefOid") or "")
+        found = self._json(
+            ["api", f"repos/{self.repo}/compare/{self.default}...{sha}", "--jq",
+             "{behind: .behind_by, base_date: .merge_base_commit.commit.committer.date}"]
+        )
+        if not isinstance(found, Mapping) or _int(found.get("behind"), 0) <= 0:
+            return False
+        base_date = _parse_time(found.get("base_date"))
+        if base_date is None:
+            return False
+        age = self.now - base_date
+        if age < timedelta(hours=self.cfg.update_behind_hours):
+            return False
+        if not self._update_branch(number, sha):
+            return False
+        updates.append(number)
+        self.excluded.add(number)
+        hours = int(age.total_seconds() // 3600)
+        self._set(
+            number, "queued",
+            f"brought up to date with {self.default} (its base was {hours} h old); lands after its checks pass",
+        )
+        return True
+
+    def prepare(self, focus: int | None) -> None:
+        """Read main and the open set, rerun, retarget and update what needs it, and note why
+        each pull request will not land in this pass."""
+        good, out = self._gh(["api", f"repos/{self.repo}", "--jq", ".default_branch"])
+        self.default = out.strip() if good and out.strip() else "main"
+        try:
+            self.required = tuple(self.required_reader(self.default) or ())
+        except Exception as exc:  # noqa: BLE001 - an unreadable protection means "none known"
+            print(f"required checks of {self.default} unreadable: {exc}")
+            self.required = ()
+        self.main = self._read_main()
+        updates: list[int] = []
+        for row in sorted(self._read_rows(focus), key=lambda r: int(r.get("number") or 0)):
+            if str(row.get("state") or "OPEN").upper() != "OPEN" or not row.get("number"):
+                continue
+            number = int(row["number"])
+            self.rows[number] = row
+            labels = _labels(row.get("labels"))
+            hold = held_reason(labels, bool(row.get("isDraft")), self.cfg)
+            if hold:
+                self._set(number, "held", hold)
+                foreign = {label.lower() for label in self.foreign_labels}
+                if not row.get("isDraft") and not any(label.lower() in foreign for label in labels):
+                    self.excluded.add(number)
+                continue
+            if str(row.get("baseRefName") or "") != self.default:
+                self._stack(row)
+                continue
+            found = verdict(
+                check_rows(row.get("statusCheckRollup")), self.required, self.cfg, self._attempt,
+                retry_required=False,
+            )
+            if found.state == "retry":
+                names = [r.name for r in found.retry if self._rerun(r.run_id)]
+                if names:
+                    self._set(number, "queued", f"rerunning {', '.join(sorted(set(names)))} once "
+                              "(cancelled or flaky) before calling it red")
+                else:
+                    self._set(number, "held", f"{_names(found.retry)} failed; RIVET lands it once they pass")
+                continue
+            if found.state == "red":
+                self._set(number, "held", f"{_names(found.failing)} failed; RIVET lands it once they pass")
+                continue
+            if found.state == "pending":
+                self._set(number, "queued", f"waiting for {_names(found.pending)} to finish")
+                continue
+            if str(row.get("mergeStateStatus") or "").upper() == "DIRTY":
+                self._set(number, "held", f"conflicts with {self.default}: merge {self.default} into the branch")
+                continue
+            if self._maybe_update(row, updates):
+                continue
+            gate = self._gate(labels)
+            if gate:
+                self._set(number, "queued", gate)
+
+    def _gate(self, labels: Iterable[str]) -> str:
+        if self.main.state == "running":
+            return self.main.reason
+        if self.main.state == "red":
+            fixing = self.cfg.fix_main_label.lower() in {label.lower() for label in labels}
+            if not fixing:
+                return self.main.reason
+            if self._fix_landed or self.landed_numbers:
+                return f"main is red: a {self.cfg.fix_main_label} pull request lands alone, and one already landed in this pass"
+        return ""
+
+    def order(self, numbers: Iterable[int]) -> list[int]:
+        """Oldest first: the order the lander should take them in."""
+        return sorted(numbers)
+
+    def may_land(self, number: int, sha: str) -> str:
+        """Read the pull request again, just before the merge. Empty means it may land."""
+        raw = self._json(["pr", "view", str(number), "--repo", self.repo, "--json", ROW_FIELDS])
+        if not isinstance(raw, dict):
+            return "could not read it again before the merge; it is tried on the next pass"
+        if str(raw.get("state") or "").upper() != "OPEN":
+            return f"it is {str(raw.get('state') or 'closed').lower()}"
+        if sha and str(raw.get("headRefOid") or "") != sha:
+            return "its head moved since it was judged; it is judged again on the next pass"
+        base = str(raw.get("baseRefName") or "")
+        if base != self.default:
+            return f"targets {base}, not {self.default}: RIVET lands only into {self.default}"
+        labels = _labels(raw.get("labels"))
+        hold = held_reason(labels, bool(raw.get("isDraft")), self.cfg)
+        if hold:
+            return hold
+        found = verdict(
+            check_rows(raw.get("statusCheckRollup")), self.required, self.cfg, self._attempt,
+            retry_required=False,
+        )
+        if found.state == "red":
+            return f"{_names(found.failing)} failed"
+        if found.state == "retry":
+            return f"waiting for a rerun of {_names(found.retry)}"
+        if found.state == "pending":
+            return f"waiting for {_names(found.pending)} to finish"
+        # Its own checks first, so the reason names what the author can act on.
+        gate = self._gate(labels)
+        if gate:
+            return gate
+        if len(self.landed_numbers) >= self.cfg.batch_size:
+            return (
+                f"batch full: {self.cfg.batch_size} landed in this pass; the next batch lands after "
+                f"main's checks pass on the new head"
+            )
+        return ""
+
+    def landed(self, number: int, sha: str) -> None:
+        """Count one landing and prove its merge commit is on the default branch."""
+        del sha
+        self.landed_numbers.append(number)
+        if self.main.state == "red":
+            self._fix_landed = True
+        self.reasons.pop(number, None)
+        info = self._json(["pr", "view", str(number), "--repo", self.repo, "--json", "state,mergeCommit,baseRefName"])
+        oid = ""
+        if isinstance(info, Mapping):
+            oid = str((info.get("mergeCommit") or {}).get("oid") or "") if isinstance(info.get("mergeCommit"), Mapping) else ""
+            base = str(info.get("baseRefName") or "")
+            if str(info.get("state") or "").upper() != "MERGED" or base != self.default:
+                self._alarm(f"#{number}: RIVET merged it but it is {info.get('state')} into {base}, not on {self.default}")
+                return
+        if not oid:
+            self._alarm(f"#{number}: RIVET merged it but could not read its merge commit to prove it is on {self.default}")
+            return
+        good, out = self._gh(["api", f"repos/{self.repo}/compare/{self.default}...{oid}", "--jq", ".status"])
+        status = out.strip().strip('"')
+        if not good or status not in {"behind", "identical"}:
+            self._alarm(f"#{number}: merge commit {oid[:7]} is not on {self.default} (compare says {status or 'nothing'})")
+            return
+        print(f"#{number}: landed; merge commit {oid[:7]} is on {self.default}")
+
+    def _alarm(self, text: str) -> None:
+        self.alarms.append(text)
+        print(f"::error::{text}")
+
+    def note(self, number: int, reason: str) -> None:
+        """Record the lander's reason for a pull request it did not land, if the queue has none."""
+        if number in self.landed_numbers or number in self.reasons or not reason:
+            return
+        kind = "queued" if reason.startswith(QUEUE_TAG) else "held"
+        self.reasons[number] = Reason(kind, reason)
+
+    def notice(self) -> str:
+        """What the owner must know about the queue as a whole: red main, a merge not on main."""
+        lines: list[str] = []
+        if self.main.state == "red":
+            lines.append(f"**Landing is paused:** {self.main.reason}.")
+        lines.extend(f"**Not on {self.default}:** {alarm}" for alarm in self.alarms)
+        return "\n".join(lines)
+
+    # ---- report
+
+    def _post(self, number: int, sha: str, title: str, summary: str, check_name: str) -> None:
+        name = urllib.parse.quote(check_name)
+        seen = self._json(
+            ["api", f"repos/{self.repo}/commits/{sha}/check-runs?check_name={name}&filter=latest",
+             "--jq", "[.check_runs[] | .output.summary]"]
+        )
+        if isinstance(seen, list) and summary in seen:
+            return
+        payload = {
+            "name": check_name,
+            "head_sha": sha,
+            "status": "completed",
+            "conclusion": "neutral",
+            "output": {"title": title, "summary": summary},
+        }
+        with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False, encoding="utf-8") as handle:
+            json.dump(payload, handle)
+            path = handle.name
+        good, out = self._gh(["api", "-X", "POST", f"repos/{self.repo}/check-runs", "--input", path])
+        if not good:
+            print(f"#{number}: could not post the RIVET check: {out.strip()[:160]}")
+
+    def publish(self, *, check_name: str, decided: set[int]) -> str:
+        """Post each open pull request's reason as its RIVET check (only when it changed) and
+        return the job summary. ``decided`` already got a check from the lander's own report."""
+        main = {
+            "green": f"green at {self.main.sha[:7]}",
+            "none": f"no counted check on {self.main.sha[:7]}",
+            "unknown": "unreadable; landing as before",
+        }.get(self.main.state, self.main.reason)
+        lines = [
+            "### RIVET queue",
+            "",
+            f"Main ({self.default}): {main}",
+            f"Batch size: {self.cfg.batch_size}. Landed this pass: "
+            + (", ".join(f"#{n}" for n in self.landed_numbers) or "none"),
+            "",
+        ]
+        lines.extend(f"- :warning: {alarm}" for alarm in self.alarms)
+        table: list[str] = []
+        for number in sorted(self.rows):
+            row = self.rows[number]
+            if number in self.landed_numbers or row.get("isDraft"):
+                continue
+            reason = self.reasons.get(number)
+            if reason is None:
+                continue
+            title = "Held" if reason.kind == "held" else "Queued"
+            text = " ".join(reason.text.removeprefix(QUEUE_TAG).split())
+            table.append(f"| #{number} | {title} | {text.replace('|', '/')} |")
+            sha = str(row.get("headRefOid") or "")
+            if sha and number not in decided:
+                self._post(number, sha, title, f"{title}: {text}", check_name)
+        if table:
+            lines.extend(["| PR | Status | Why |", "| --- | --- | --- |", *table, ""])
+        summary = "\n".join(lines)
+        path = os.environ.get("GITHUB_STEP_SUMMARY")
+        if path:
+            with open(path, "a", encoding="utf-8") as handle:
+                handle.write(summary + "\n")
+        return summary
