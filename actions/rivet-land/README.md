@@ -1,0 +1,330 @@
+# rivet-land
+
+One composite action that runs RIVET, the pull-request lander, in any repo.
+It replaces the per-repo copies of `rivet-lander.yml`. It is an action and not
+a reusable workflow because `.github/workflows/` is not part of the public
+mirror and `actions/` is.
+
+## What it does, per event
+
+| Event | Behaviour |
+| --- | --- |
+| `pull_request` | Reads that one pull request. Posts or updates one sticky comment, keeps the neutral `RIVET` check, runs the hold check. Fork pull requests are skipped (the token is read-only). |
+| `schedule`, `workflow_dispatch`, `workflow_run` | Reads the open set, lands what the config allows, and opens or updates one issue, `RIVET: needs <owner>`. |
+| `issue_comment`, `pull_request_review` | `/rivet merge`, `/rivet option <X>`, `/rivet hold <reason>`, `/rivet rerun`, `/rivet close`, `/rivet exempt <reason>`. Only the owners' commands are honoured, from any listed owner. |
+
+## Idle exit: nothing to do costs almost nothing
+
+The first step, `rivet_idle.sh`, runs before Python, the install, the cache and
+the App token. On `schedule`, `workflow_dispatch` and `workflow_run` it counts the
+repository's open pull requests (drafts included, since RIVET reports on drafts)
+and open `RIVET: needs` issues, both with the `github-token` input. It sets the
+output `idle=true`, skips every later step, and writes one line to the job summary
+(`RIVET lander: no open pull requests; nothing to evaluate.`) only when both
+reads succeed and both counts are exactly zero.
+
+- Any doubt runs the full path exactly as before: the call fails, GitHub rate
+  limits, the answer is not a plain count, `gh` is missing, or the step itself
+  crashes (`continue-on-error`).
+- An open `RIVET: needs` issue is never idle, because the full run is what
+  closes it once nothing is waiting. (The search matches the default title
+  prefix; a custom `[reminders] issue_title` that does not start with
+  `RIVET: needs` is not seen by this check, and its issue is closed on the next
+  run that finds a pull request.)
+- `pull_request`, `pull_request_review` and `issue_comment` events never go
+  idle and never make the extra calls: they are about one pull request.
+- What a zero-pull-request run did before, and now defers to the next full run:
+  create the two RIVET labels if missing, remove a leaked `rivet:claimed` label
+  from closed pull requests, and validate the config (`verify_config.py`). None
+  of these affects a pull request: a pull request event runs the config check
+  and the labels before anything is evaluated.
+- The kill switch and release lock inputs are untouched. They reach the lander
+  step whenever it runs.
+
+When the full path runs, pip's wheel cache is restored and saved under an exact
+key that names the pin and the ISO week (see "When the caches are busted").
+The install step skips pip when that pin is already importable.
+
+## Wake only when a landing is possible
+
+A `workflow_run` completion of a short check used to start a full evaluation
+even while slower counted checks were still pending. After the idle check,
+`rivet_wake.py` reads the open pull requests' counted checks (`land-checks`
+and the base's required checks). It sets `proceed=false` and skips Python,
+the install and the lander when:
+
+- the kill switch is on (landing cannot happen; the schedule still reports);
+- every open pull request is a draft or held;
+- every landable pull request still has a counted check pending.
+
+Failure, cancellation, a completion on the default branch, a green landable
+pull request, and any doubt all run the full path. Combined check jobs work
+here the same way they work in the queue: name the one combined job in
+`land-checks`.
+
+## Skip when nothing changed
+
+After the idle check, one GraphQL read (`rivet_state.sh`) takes the open pull requests
+(head, draft, review decision, mergeability, merge state, labels, check rollup, auto-merge,
+`updatedAt`) and the open `RIVET: needs` issue. They are hashed together with the kill switch,
+release lock, `act`, owner, pinned `axiom-version`, the SHA-256 of the repo's config file, the
+SHA-256 of this action's own files plus `github.action_ref`, and a time bucket
+`floor(now / unchanged-max-age-hours)`. `actions/cache/restore` with `lookup-only: true` asks
+whether `rivet-seen-<hash>` exists, and downloads nothing. A hit skips every later step and
+the job summary says nothing changed. Only `schedule` and `workflow_run` look up;
+`workflow_dispatch` always evaluates in full; `pull_request`, review and comment events are
+never skipped and never save.
+
+- **Save only after a full, normal finish.** The key read before the run and the key of the
+  state the run left (RIVET's own comments change `updatedAt`) are saved only when the lander
+  step succeeded. A run that errors midway records nothing, so a failed first run after a bust
+  can never leave a "seen" entry behind. A hit never saves.
+- **`workflow_run` cannot write the Actions cache.** GitHub gives that event a read-only
+  cache (`cache write denied: token has no writable scopes`). Lookup still works, so a key
+  saved by a scheduled run can hit; a key that only a `workflow_run` evaluated cannot be
+  saved to the cache. The same key is therefore also written as a neutral check named
+  `RIVET seen` on the default-branch head, which `workflow_run` is allowed to write. A hit
+  in either store skips the heavy path. The check never counts as a land check.
+- **Fail open.** A query error, odd output, more than 100 open pull requests, a missing hash
+  tool or a cache error leaves the key empty or misses, and the full path runs.
+- **Scope.** Caches belong to the repository that runs the workflow and to the branch (ref).
+  The scheduled and `workflow_run` runs use the default branch, which pull request runs can
+  read but do not write here. One repository never sees another's keys.
+- `skip-unchanged: "false"` turns the skip off. `unchanged-max-age-hours` (default `6`) is the
+  time window: a full evaluation happens at least this often even when nothing changed, so
+  clock rules (reminders, stale sweep, claim expiry) still run. Six matches the lander's own
+  `window_hours` of 6, and with the cron every 3 hours (`17 */3 * * *`) as the backstop a time
+  rule waits at most 6 hours. The window value and the bucket `floor(now / window)` are both in
+  the key, so changing the setting busts every entry. Keep the window above the cron interval:
+  at the same interval every run falls in a new bucket and no scheduled run skips.
+
+  Why 6, from a replay of 7 days of real runs in three repositories that call this action (change events: PR open/close, reviews, human
+  comments, labels, PR workflow starts and ends, main commits; skipped when none since the last
+  full run and the same bucket):
+
+  | Repo | Hourly cron, 3 h window | Hourly cron, 6 h window | Cron every 3 h, 3 h window | Cron every 3 h, 6 h window |
+  | --- | --- | --- | --- | --- |
+  | Repo A | 61 of 132 (46%) | 74 (56%) | 0 of 49 (0%) | 9 (18%) |
+  | Repo B | 72 of 139 (52%) | 90 (65%) | 0 of 50 (0%) | 15 (30%) |
+  | Repo C | 69 of 133 (52%) | 86 (65%) | 0 of 44 (0%) | 16 (36%) |
+
+  Limits: change events are counted generously but some real changes (external statuses) are
+  not observable, which would lower the skip share; one week, three repos.
+
+### When the caches are busted
+
+| Cache | Key | Busted by |
+| --- | --- | --- |
+| pip wheels | `rivet-pip-<os>-py<python>-axiom<axiom-version>-<ISO week>` | a new pin (immutable per version) or a new ISO week, so a fixed dependency is picked up within 7 days and a bad entry cannot outlive a week. Exact key only: no `restore-keys`, which would mix versions. It stores downloaded wheels only. |
+| unchanged gate | `rivet-seen-<sha256>` | any change to the pull request snapshot, needs issue, kill switch, release lock, `act`, owner, pin, config content, this action's files or ref, or the time bucket. |
+
+Manual bust, one command for everything RIVET cached:
+
+```
+gh cache list --key rivet-          # see the entries
+gh cache delete --all --succeed-on-no-caches   # careful: every cache in the repo
+gh cache list --key rivet- --json id --jq '.[].id' | xargs -n1 gh cache delete
+```
+
+The last line deletes only RIVET's entries. To skip both caches for one run without
+deleting anything, dispatch the workflow with `force-full: true` (the caller example has the
+input). GitHub evicts an entry unused for 7 days, and the oldest first when a repository passes
+10 GB; these entries are a few bytes and self-expiring. Never rely on one existing: every miss
+is a full run, which is always safe.
+
+Tier 0, before a pull request is treated as failing: a required check whose
+latest conclusion is `CANCELLED` is re-run once per head SHA
+(`gh run rerun <id> --failed`). Checks named in `[reminders] rerun_check_names`
+are re-run once per pull request, as before. Set `rerun_cancelled = false` in
+the config to turn the cancelled path off.
+
+A pull request lands only when it is green, not a draft, touches no protected
+path, has no `do-not-merge` label, and has no pending or changes-requested
+human review. A person who turned auto-merge off holds it too. The landing
+queue below adds what the repository can take right now.
+
+## Approving a protected pull request
+
+A pull request that touches a `[human_paths]` category is held until its owner decides.
+The decision is recorded on the pull request, and then RIVET lands it after CI like any
+other pull request: main green first, in a batch. It has two forms:
+
+- the label `approved-by-owner`. It counts only when the latest time it was added was by
+  an `owner` or a `[raci] approvers` login, read from the events API. Added by anyone
+  else, it is refused and the hold names who added it;
+- a comment from one of them that starts `Approved:` or `/rivet approve` and gives a
+  reason.
+
+A commit after the approval makes it stale, except one that only merges the base branch
+in, so it has to be approved again. Without an approval the hold stays, and its reason says
+exactly how to approve. `/rivet merge` still merges at once, outside the queue.
+
+### Dependabot patch bumps (R9)
+
+`[dependabot] land_patch_lockfile = true` in the lander config lets RIVET land one kind
+of Dependabot pull request without a person: a patch bump that touches only lockfiles.
+It is off unless a repository sets it. All of these must hold, or the dependency hold
+stays and its reason names the rule that was missed:
+
+- the author is Dependabot, the branch is a `dependabot/` branch, and every commit on
+  it is Dependabot's (a commit a person pushes holds it);
+- Dependabot's commit metadata says `update-type: version-update:semver-patch` for every
+  dependency. In a grouped pull request one minor or major bump holds the whole group,
+  and missing metadata holds it. The title is not read;
+- every changed file is a lockfile (`uv.lock`, `poetry.lock`, `package-lock.json`,
+  `pnpm-lock.yaml`, `yarn.lock`, `Cargo.lock`, `go.sum`, `Gemfile.lock` and similar).
+  A manifest (`pyproject.toml`, `package.json`, `requirements*.txt`), a Dockerfile or a
+  workflow keeps the hold;
+- every required check is green. A red one is never handed to the fixer.
+
+The kill switch, `land = false`, a hold label and a draft stop it like any other landing.
+Each decision is in the decision ledger: `dependabot-patch-lockfile` for a landing, and
+`dependabot-not-patch`, `dependabot-not-lockfile-only`, `dependabot-not-dependabot`,
+`dependabot-foreign-commit`, `dependabot-metadata-missing`,
+`dependabot-update-type-unknown` or `dependabot-protected-path` for a hold. Dependabot
+widens a direct dependency's range in the manifest even for a patch, so in practice it is
+mostly indirect (transitive) bumps, or an ecosystem set to `versioning-strategy:
+lockfile-only` in `dependabot.yml`, that qualify. With `human_paths_mode = "replace"`,
+dependency files are protected only if `[human_paths]` lists them.
+
+A fixer outage (for example the model key's monthly limit) is not a hold. The pull request
+reads `red: <checks>; auto-fix unavailable (<cause>)`, waits for its author, is not
+listed for the owner, and nothing else stops landing.
+
+## The landing queue
+
+`scripts/rivet_queue.py` is the last word before every merge the lander makes
+(`rerun`, which the lander reads just before merging, and `land` are wrapped).
+It is read once per pass and again, fresh, just before each merge.
+
+| Rule | Behaviour |
+| --- | --- |
+| Only into the default branch | A pull request whose base is another branch never lands. Its parent open: it waits and names the parent. Its parent merged: RIVET retargets it to the parent's base and updates it through the update-branch API, so fresh CI decides. Its parent closed unmerged, or no pull request lands its base: held, with the reason. GitHub only retargets children itself when the parent's branch is deleted. |
+| The bottom of a stack | GitHub refuses the ordinary merge (`gh pr merge`) for a pull request another one is based on, saying it is part of a stack. RIVET then merges it through the asynchronous merge (`PUT .../merge-async`), pinned to the head that passed CI, and waits for the result. Only when its base is the default branch: that API also merges every pull request below the one named. `/rivet merge` does the same. |
+| Proof | After each merge, the merge commit is checked to be on the default branch (`compare`). One that is not is a `::error::` and leads the needs issue. |
+| Main green first | Main's counted checks running, or not started on a head younger than 5 minutes: nothing lands, and each ready pull request says so. Red: landing pauses, and the needs issue names the failing checks and the first red commit and its pull request. A pull request labelled `fixes-main` may land alone while main is red; `/rivet merge` still works. Main unreadable, or no counted check on main: lands as before. |
+| Batches | At most `batch-size` (default 4) land in one pass, oldest first, back to back. The next batch waits for main's run on the new head. |
+| Which checks count | The base's required checks and `land-checks`. `ignore-checks` and RIVET's own never count. A counted check failing or running keeps a pull request out. |
+| Retry once | A counted check that was cancelled, timed out or failed to start, or whose name is in `rerun_check_names`, is rerun once (run attempt 1) before it is called red, on a pull request and on main. Required checks on a pull request stay with tier 0. |
+| Branches behind | A ready, green, unheld pull request behind the default branch with a base older than `update-behind-hours` (default 24) is updated (a merge commit pinned to its head, never a push), at most 3 a pass. Forks, drafts, conflicted and red ones are left alone. A `BEHIND` one (strict protection) stays with the lander. |
+| Holds | Drafts and `hold-labels` (default `do-not-merge`, `hold`, `on-hold`, `on hold`, `hold: owner review`) never land, re-read just before the merge. |
+| A reason everywhere | Every open pull request RIVET is not landing gets the reason as its RIVET check summary (posted only when it changes) and a row in the job summary. A queue wait, or a merge GitHub refused while a check was still running, is not listed for the owner. |
+
+`act: "false"` and the kill switch make the queue read-only: it reruns,
+retargets and updates nothing. If the queue cannot be prepared, nothing lands in
+that pass. `batch-size: "0"` turns the queue off. The same keys can live in the
+config as `[queue]` (`land_checks`, `ignore_checks`, `batch_size`, `hold_labels`,
+`update_behind_hours`, `update_per_pass`, `fix_main_label`); a non-empty input wins.
+
+### Landing within minutes
+
+The schedule is a backstop. For a pull request to land within minutes of going
+green, the caller lists the workflow that reports the counted checks under
+`workflow_run` (see the caller example). Prefer **one combined check workflow**
+(`workflows: ["CI"]`): one completion starts one pass. Listing every short lint
+workflow starts a billed runner each time one of them finishes. The wake check
+then skips the heavy path while counted checks are still pending, and the
+concurrency group folds a burst into one landing run. Main's head and check
+state are in the unchanged-skip key, so main turning green always starts a full
+pass.
+
+Two things in the example caller cost nothing and matter: the cron is
+`17 */3 * * *` with `unchanged-max-age-hours: "6"` (the schedule is a backstop; `pull_request` events already
+evaluate each push, and a run that finds open pull requests takes minutes), and
+the job has an `if:` that skips an `issue_comment` or `pull_request_review`
+event whose body has no `/rivet`, and a `workflow_run` whose conclusion is
+`skipped`, so no runner starts and no minute is billed.
+
+Landing events share the concurrency group `rivet-land`. Do not put
+`github.event_name` in that group: it splits `workflow_run` from the schedule
+and starts extra runners.
+
+### After a landing: deploy only when something reached main
+
+A deploy listener on `workflow_run` of the lander used to start on every
+successful lander run, including passes that merged nothing (each billed
+GitHub's one-minute minimum). Prefer `on: push` to `main` when the caller
+passes the RIVET App credentials: an App merge is a push other workflows can
+see. If merges still use `GITHUB_TOKEN`, copy `deploy-after-land.example.yml`
+and stop unless the `rivet-landed` artifact has `count > 0`. The action also
+sets outputs `landed` and `landed-count`.
+
+## Adopt
+
+1. Copy `release-lander.example.toml` to `.axiom/release-lander.toml` in your
+   repo. Set `self_landers`, `[raci] approvers`, `[human_paths]`, and
+   `rerun_check_names`.
+2. Copy `caller-example.yml` to `.github/workflows/rivet-lander.yml`. Set
+   `owner` and the tag.
+3. Optional: set `RELEASE_FIX_WEBHOOK_URL` and `RELEASE_FIX_WEBHOOK_KEY` as
+   `env` on the calling step to enable the fixer handoff. Unset, green pull
+   requests still land.
+
+The caller must check the repo out first: the config is read from the working
+tree. Grant the permissions shown in the example; each is used (`checks: write`
+for the neutral check, `actions: write` for reruns).
+
+## Inputs
+
+| Input | Default | Meaning |
+| --- | --- | --- |
+| `owner` | required | GitHub login, or a comma-separated list of logins (trimmed, deduplicated, matched case-insensitively), who are all assigned the "needs" issue and whose `/rivet` commands count; a reply from any of them counts. The issue title names the first login only (`RIVET: needs <first>`), so keep the existing owner first and the open issue is still found. Overrides `[reminders] assignee`, which takes the same list. |
+| `act` | `"true"` | `true` lands per the config's `[raci] auto_allowed`. `false` reports only: nothing is merged. |
+| `axiom-version` | `0.70.63` | Pinned `axiom-os-lm` release from PyPI. Bump it deliberately. |
+| `config` | `.axiom/release-lander.toml` | Config path. Keys: `rerun_check_names`, `rerun_cancelled`, `check_name`, `issue_title`, `sticky_marker`, `waiting_label`, the remind hours, `urgent_*`. |
+| `github-token` | `github.token` | Token for `gh`. Merges made with the default token do not start other workflows; pass a PAT if you need that. |
+| `python-version` | `3.11` | Python for the scripts. |
+| `land-checks`, `ignore-checks` | empty | The real code checks, and checks that never count, one pattern per line. A combined CI job is one name here (for example `PR checks`). See "The landing queue". |
+| `batch-size`, `hold-labels`, `update-behind-hours` | empty (4, the hold list, 24) | Queue limits; empty takes `[queue]` in the config, then the default. `batch-size: "0"` turns the queue off. |
+| `skip-unchanged`, `unchanged-max-age-hours`, `force-full` | `"true"`, `6`, `"false"` | The unchanged skip, its time window in hours, and a one-run bypass of both caches. |
+| `app-id`, `app-private-key` | empty | The RIVET GitHub App (`vars.RIVET_APP_ID`, `secrets.RIVET_APP_PRIVATE_KEY`). Its merges start main's own CI; merges made with the Actions token do not. Empty keeps `github-token`. |
+| `openrouter-api-key` | empty | Tier-1 fixer key (`secrets.OPENROUTER_API_KEY`). Empty: no fixer. |
+| `fixer-model` | `z-ai/glm-5.3` | OpenRouter model id for the fixer. GLM-5.3 is open-weight and served by US hosts (DeepInfra, Together, Fireworks, CoreWeave, Parasail, Bedrock); allow only US providers in the OpenRouter account. |
+| `fixer-routing-tier` | `public` | Data tier the OpenRouter provider is cleared for. A repo whose `[fixer] routing_tier` is `export_controlled` finds no provider and its fixer stays off. |
+
+## Three tiers
+
+1. **Deterministic, free.** Land green pull requests, re-run cancelled and
+   flaky required checks, ignore RIVET's own checks.
+2. **Tier-1 fixer** (`fix_provider = "llm"`, `[fixer]`). A cheap routed model
+   repairs lint, config and failing-test blockers in a worktree through a fixed
+   tool set: no shell, no git, no secrets, no protected path, no workflow.
+   RIVET pushes the fix to `rivet-fix/<pr>-<sha>` and lands it only on green.
+   Two failed attempts per pull request, then tier 2.
+3. **The owner.** The pull request is listed on the "RIVET: needs <owner>"
+   issue. Hand it to a person or a stronger model from there.
+
+Set the OpenRouter account to no training and zero data retention, and allow
+only providers you trust with the code.
+
+## Batching gates
+
+A batching gate fails a pull request because older open pull requests change
+the same code. Rerunning it changes nothing while they are open. When the
+checks named in `[reminders] batching_check_names` are the only failing checks:
+
+- RIVET reads the gate's failure annotation and takes the pull request numbers
+  it names. It repeats the gate's verdict and does not recompute it.
+- Nothing blocks the older pull requests: the comment says which ones this is
+  queued behind. The owner is not asked and the pull request is not on the
+  "needs" issue.
+- An older pull request is a draft, conflicted, failing or held, or the
+  annotation names none: the owner is asked, and the recommendation is the
+  exemption.
+- The gate is rerun when an older pull request closes, becomes a draft or goes
+  into conflict, once per change.
+- `/rivet exempt <reason>` adds `batch_exempt_label`, records the reason in a
+  comment and reruns the gate. RIVET never adds the label by itself.
+
+The gate must write its verdict as an `::error::` annotation that names the
+blocking pull requests as `#<number>`.
+
+## Kill switch
+
+Set the repository variable `AXIOM_LANDER_KILL` to `1` (the caller passes it as the `kill-switch` input; a composite action cannot read `vars`). Every merge stops. The
+report, comments and the hold check still run. Unset it to resume. Landing is
+also off when `[raci] auto_allowed` lacks `merge`, or when `act` is `false`.
+
+## Tests
+
+`pytest actions/rivet-land/tests` (collected by the repo's `testpaths`).

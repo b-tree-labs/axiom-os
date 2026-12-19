@@ -1,0 +1,114 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+# mcp: not-applicable -- interactive connection/credential setup wizards; secret-entry flows stay on the operator CLI
+[extension]
+name = "connect"
+version = "0.4.1"
+description = "Manage external connections and credentials"
+license = "Apache-2.0"
+owner = "b-tree-labs"
+aeos_version = "0.2.0"
+chain_level = "B"
+builtin = true
+
+[extension.compatibility]
+python = ">= 3.11"
+axiom = ">= 0.10"
+
+[[extension.provides]]
+kind = "cmd"
+noun = "connect"
+entry = "axiom.extensions.builtins.connect.cli:main"
+description = "Add, test, and manage external connections"
+tier = "core"
+intent_groups = ["start"]
+
+# Registry Fabric (ADR-074) — `axi connector <verb>` command surface.
+[[extension.provides]]
+kind = "cmd"
+noun = "connector"
+entry = "axiom.extensions.builtins.connect.connector_cli:main"
+description = "Browse, install, enable/disable connectors (Registry Fabric); reload hands off to the connector extension"
+tier = "core"
+intent_groups = ["start"]
+
+[[extension.provides]]
+kind = "skill"
+name = "connector.list"
+entry = "axiom.extensions.builtins.connect.skills.registry_ops:list_connectors"
+path = "skills/connector-list.md"
+description = "List connectors (availability + on/off)"
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "connector.show"
+entry = "axiom.extensions.builtins.connect.skills.registry_ops:show"
+path = "skills/connector-show.md"
+description = "Show one connector: descriptor, required secrets, setup deep-links"
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "connector.install"
+entry = "axiom.extensions.builtins.connect.skills.registry_ops:install"
+path = "skills/connector-install.md"
+description = "Set up a connector (vendor app + connection; creds via secret_ref)"
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "connector.enable"
+entry = "axiom.extensions.builtins.connect.skills.registry_ops:enable"
+path = "skills/connector-enable.md"
+description = "Switch a connector ON"
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "connector.disable"
+entry = "axiom.extensions.builtins.connect.skills.registry_ops:disable"
+path = "skills/connector-disable.md"
+description = "Switch a connector OFF"
+risk = "reversible-write"
+side_effects = true
+idempotent = true
+requires = []
+
+[[extension.provides]]
+kind = "skill"
+name = "connector.status"
+entry = "axiom.extensions.builtins.connect.skills.registry_ops:status"
+path = "skills/connector-status.md"
+description = "Connection health/status"
+risk = "read"
+side_effects = false
+idempotent = true
+requires = []
+
+# Mail connector (ADR-303). One skill, default deny. No agent is granted a scope here.
+[[extension.provides]]
+kind = "skill"
+name = "mail.call"
+entry = "axiom.extensions.builtins.connect.mail.skills:run"
+path = "skills/mail-call.md"
+description = "One mailbox operation. Scopes are read, label, move, draft, and send. Delete is not a scope."
+risk = "reversible-write"
+side_effects = true
+idempotent = false
+requires = [{ id = "mail-grant", description = "the actor holds this operation's scope on this account", fix = "grant that scope for this agent and account; the default is deny, and delete is not a scope" }]
+

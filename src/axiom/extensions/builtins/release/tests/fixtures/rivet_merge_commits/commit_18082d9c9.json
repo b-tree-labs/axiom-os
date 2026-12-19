@@ -1,0 +1,16 @@
+{
+  "author": "benjaminbooth",
+  "files": [
+    "packages/axiom-tests/src/axiom_tests/schemas/aeos-manifest-0.1.json",
+    "src/axiom/extensions/builtins/readings/__init__.py",
+    "src/axiom/extensions/builtins/readings/__main__.py",
+    "src/axiom/extensions/builtins/readings/axiom-extension.toml",
+    "src/axiom/extensions/builtins/readings/boot.py"
+  ],
+  "message": "Merge pull request #2545 from example-org/feat/readings-kind\n\nfeat(readings): the readings instrument kind (from #2281, with the six review fixes)",
+  "parents": [
+    "4c8bd418cf312227f684193290fad759ddf27466",
+    "43c1a6681eab424ba51f6adf0d06452700d48043"
+  ],
+  "sha": "18082d9c9f69d932cd137051fa4a5ff981924694"
+}
