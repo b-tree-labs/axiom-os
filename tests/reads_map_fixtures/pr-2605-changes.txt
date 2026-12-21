@@ -1,0 +1,5 @@
+M	docs/specs/spec-model-corral.md
+M	src/axiom/extensions/builtins/corral/axiom-extension.toml
+A	src/axiom/extensions/builtins/corral/cli.py
+A	src/axiom/extensions/builtins/corral/skills/__init__.py
+A	src/axiom/extensions/builtins/corral/tests/acceptance/test_interfaces.py

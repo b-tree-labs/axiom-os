@@ -1,0 +1,60 @@
+# Copy to .github/workflows/deploy-after-land.yml when deploys must follow a RIVET landing.
+#
+# Prefer on: push to main. When the caller passes app-id and app-private-key, RIVET
+# merges as its GitHub App and that merge is a push other workflows can see. Path-filter
+# the real deploy workflows and they start only for a commit that reached main.
+#
+# Use the workflow_run listener only when merges still use GITHUB_TOKEN (no App). Even
+# then, stop unless the lander artifact says a batch actually landed: a successful
+# lander run that merged nothing must not start a deploy.
+name: Deploy after RIVET land
+
+on:
+  push:
+    branches: [main]
+  workflow_run:
+    workflows: ["RIVET lander"]
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: deploy-after-lander
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'push' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Stop when the lander landed nothing
+        if: github.event_name == 'workflow_run'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/rivet-landed
+          if ! gh run download "${{ github.event.workflow_run.id }}" --repo "${GITHUB_REPOSITORY}" \
+              --name rivet-landed --dir /tmp/rivet-landed; then
+            echo "no rivet-landed artifact; not deploying"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          count="$(python3 -c "import json; print(json.load(open('/tmp/rivet-landed/rivet-landed.json')).get('count', 0))")"
+          if [ "$count" = "0" ]; then
+            echo "nothing landed; not deploying"
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "landed-count=$count"
+        id: landed
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.landed.outputs.skip != 'true'
+      - name: Deploy
+        if: steps.landed.outputs.skip != 'true'
+        run: echo "Replace this step with the repository's deploy. It runs only after a push to main, or after a lander run whose rivet-landed artifact has count > 0."

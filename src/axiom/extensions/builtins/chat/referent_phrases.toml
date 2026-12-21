@@ -1,0 +1,234 @@
+# The reference forms the chat resolves before the model (chat.referents, spec-chat-prompt-pipeline §2b).
+#
+# Each [[phrase]] is one way a person points at something already said or shown. The resolver
+# matches every pattern (a Python regex, case-insensitive) against the message, in this order, and
+# reads the operation each match implies. Adding a phrase is a change to this file, never to code;
+# a deployment may add its own through `referents.load_table(extra=...)`.
+#
+# Fields:
+#   family     the family the form belongs to (deictic, anaphoric, ordinal, time_shift, window_edit,
+#              channel_edit, carry_forward, definition, return, compare, correction)
+#   pattern    the regex; a named group `what` captures channel words, `n` an amount,
+#              `fn` a statistic, `when` a clock time
+#   operation  what the form asks: refer, shift, widen, narrow, zoom_in, extend, add_channels,
+#              remove_channels, only_channels, stats, apply_definition, return, compare, correct
+#   strength   how firmly it names an operation; a later match with a higher strength sets the
+#              operation (a deictic only points: "zoom in on this" is a zoom)
+#   args       per-operation detail: `unit` and `sign` for a shift, `index` or `back` for an ordinal,
+#              `channels` = only|add|remove for a window edit that also names channels
+#
+# Patterns read words, not readings: nothing here ever sees a value.
+
+# ---- deictic: this, that, these, those, it, here ------------------------------------------------
+[[phrase]]
+family = "deictic"
+pattern = '\b(?:this|that|these|those)\b(?!\s+(?:is|was|are|were|means?)\b)'
+operation = "refer"
+strength = 1
+
+[[phrase]]
+family = "deictic"
+pattern = '\b(?:in|of|on|for|from|over)\s+(?:it|here|there)\b'
+operation = "refer"
+strength = 1
+
+[[phrase]]
+family = "deictic"
+pattern = '\bvalues?\s+there\b|\bthere\s+in\b'
+operation = "refer"
+strength = 1
+
+# ---- anaphoric: previous, last, earlier, above, same, again --------------------------------------
+[[phrase]]
+family = "anaphoric"
+pattern = '\b(?:the\s+)?same\s+(?:window|period|time|range|view|chart|span|day|interval|stretch|one)\b'
+operation = "refer"
+strength = 1
+
+[[phrase]]
+family = "anaphoric"
+pattern = '\b(?:above|again)\b'
+operation = "refer"
+strength = 1
+
+[[phrase]]
+family = "anaphoric"
+pattern = '\b(?:the\s+)?(?:last|earlier)\s+(?:chart|window|answer|one|table|plot|graph)\b'
+operation = "refer"
+strength = 1
+
+# ---- ordinal: the first, the second, the one before ----------------------------------------------
+[[phrase]]
+family = "ordinal"
+pattern = '\b(?:the\s+)?(?:previous\s+(?:one|chart|window|answer|plot|graph)|one\s+before)\b'
+operation = "refer"
+strength = 2
+args = { back = 1 }
+
+[[phrase]]
+family = "ordinal"
+pattern = '\b(?:the\s+)?(?:first|original)\s+(?:one|chart|window|answer|plot|graph|view)\b|\bthe\s+original\b'
+operation = "refer"
+strength = 2
+args = { index = 0 }
+
+[[phrase]]
+family = "ordinal"
+pattern = '\b(?:the\s+)?second\s+(?:one|chart|window|answer|plot|graph|view)\b'
+operation = "refer"
+strength = 2
+args = { index = 1 }
+
+[[phrase]]
+family = "ordinal"
+pattern = '\b(?:the\s+)?third\s+(?:one|chart|window|answer|plot|graph|view)\b'
+operation = "refer"
+strength = 2
+args = { index = 2 }
+
+# ---- time_shift: an hour earlier, the day before, next morning, same time yesterday ---------------
+[[phrase]]
+family = "time_shift"
+pattern = '\b(?P<n>an?|one|two|three|four|five|six|twelve|\d+)\s+(?P<unit>minutes?|hours?|days?|weeks?)\s+(?P<dir>earlier|before|sooner|later|after)\b'
+operation = "shift"
+strength = 3
+
+[[phrase]]
+family = "time_shift"
+pattern = '\b(?:the\s+)?(?:day\s+before|previous\s+day|prior\s+day)\b'
+operation = "shift"
+strength = 3
+args = { unit = "days", sign = -1 }
+
+[[phrase]]
+family = "time_shift"
+pattern = '\b(?:the\s+)?(?:day\s+after|next\s+day|following\s+day)\b'
+operation = "shift"
+strength = 3
+args = { unit = "days", sign = 1 }
+
+[[phrase]]
+family = "time_shift"
+pattern = '\b(?:the\s+)?(?:next|following)\s+morning\b'
+operation = "shift"
+strength = 3
+args = { unit = "next_morning" }
+
+[[phrase]]
+family = "time_shift"
+pattern = '\bsame\s+time\s+(?:yesterday|today|on\b)'
+operation = "shift"
+strength = 3
+args = { unit = "same_clock" }
+
+# ---- window_edit: broaden, widen, narrow, zoom in, zoom out, extend to ----------------------------
+[[phrase]]
+family = "window_edit"
+pattern = '\bzoom(?:ed)?\s+in\s+on\s+(?P<what>.+?)\s+(?:during|for|over|in|across|at)\s+(?:that|this|the)\b'
+operation = "zoom_in"
+strength = 4
+args = { channels = "only" }
+
+[[phrase]]
+family = "window_edit"
+pattern = '\bzoom(?:ed)?\s+in\b'
+operation = "zoom_in"
+strength = 3
+
+[[phrase]]
+family = "window_edit"
+pattern = '\b(?:broaden|widen|expand)\b|\bzoom(?:ed)?\s+out\b'
+operation = "widen"
+strength = 3
+
+[[phrase]]
+family = "window_edit"
+pattern = '\b(?:narrow|tighten|shorten)\b'
+operation = "narrow"
+strength = 3
+
+[[phrase]]
+family = "window_edit"
+pattern = '\bextend\b(?:\s+(?:it|this|that|the\s+window))?\s+(?:to|until|through)\s+(?P<when>\d{1,2}(?::\d{2})?\s*(?:am|pm)?)'
+operation = "extend"
+strength = 3
+
+# ---- channel_edit: also show X, add the rods, without X, just power ------------------------------
+[[phrase]]
+family = "channel_edit"
+pattern = '\b(?:also\s+show|show\s+(?:me\s+)?also|also\s+plot|also\s+add|add|overlay|include)\s+(?P<what>.+?)(?=\s+(?:for|over|during|in|on|to|from|between)\b|[.?!,]|$)'
+operation = "add_channels"
+strength = 3
+
+[[phrase]]
+family = "channel_edit"
+pattern = '\b(?:without|drop|remove|hide|minus|except)\s+(?P<what>.+?)(?=\s+(?:for|over|during|in|on|from|between)\b|[.?!,]|$)'
+operation = "remove_channels"
+strength = 3
+
+[[phrase]]
+family = "channel_edit"
+pattern = '\b(?:just|only)\s+(?:the\s+)?(?P<what>[\w][\w\s.-]*?)(?=\s+(?:for|over|during|in|on|from|between)\b|[.?!,]|$)'
+operation = "only_channels"
+strength = 3
+
+# ---- carry_forward: a follow-up that names only a new operation ----------------------------------
+[[phrase]]
+family = "carry_forward"
+pattern = '^\s*(?:and|also|what\s+about|how\s+about|now)\b.*?\b(?P<fn>standard\s+deviation|std(?:\s*dev)?|mean|average|median|max(?:imum)?|min(?:imum)?|peak|lowest|highest|range|count|sum|total)\b'
+operation = "stats"
+strength = 3
+
+[[phrase]]
+family = "carry_forward"
+pattern = '\b(?:those|these|the\s+same)\s+(?:statistics|stats|numbers|figures)\b'
+operation = "stats"
+strength = 2
+
+# ---- definition: a rule typed earlier, applied now -----------------------------------------------
+[[phrase]]
+family = "definition"
+pattern = '\b(?:with|using|by|under|per|apply(?:ing)?)\s+(?:that|this|the\s+same|my|our)\s+(?:definition|rule|criterion|criteria|threshold)\b'
+operation = "apply_definition"
+strength = 5
+
+# ---- return: go back to the first chart, back to the rods ----------------------------------------
+[[phrase]]
+family = "return"
+pattern = '\b(?:go\s+)?back\s+to\s+(?:the\s+)?(?P<what>[\w][\w\s.-]*?)(?=[.?!,]|$)'
+operation = "return"
+strength = 4
+
+# ---- compare: this day vs that day, this channel vs that ----------------------------------------
+[[phrase]]
+family = "compare"
+pattern = '\bcompare\b(?:\s+(?:this|it|that|them))?\s+(?:to|with|against)\s+(?P<what>.+?)(?=[.?!]|$)'
+operation = "compare"
+strength = 4
+
+[[phrase]]
+family = "compare"
+pattern = '\b(?:this|that|it)\s+(?:vs\.?|versus)\s+(?P<what>.+?)(?=[.?!]|$)'
+operation = "compare"
+strength = 4
+
+# ---- correction: no, I meant December 3, not 8 --------------------------------------------------
+[[phrase]]
+family = "correction"
+pattern = '^\s*(?:no|nope|sorry|actually)\b[\s,]*(?:i\s+)?(?:meant|mean)\b'
+operation = "correct"
+strength = 5
+
+# A definition the person types, kept in the conversation's subject log (kind `definition`) so a
+# later "with that definition" can apply it. Matched against the person's whole message.
+[[definition]]
+pattern = '''\b(?:let'?s\s+)?define\b.+\bas\b'''
+
+[[definition]]
+pattern = '\bby\s+.+?\s+i\s+mean\b'
+
+[[definition]]
+pattern = '''\blet'?s\s+say\b.+\bmeans?\b'''
+
+[[definition]]
+pattern = '\b(?:call|count)\s+it\b.+\b(?:when|if)\b'
