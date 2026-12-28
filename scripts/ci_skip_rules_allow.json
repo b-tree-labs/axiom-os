@@ -1,0 +1,5 @@
+{
+  "schema": 1,
+  "description": "Findings of scripts/check_skip_rules.py that are excused, each with a reason. An entry is {rule, path (a glob), test (a glob, default every test), reason}. An entry that excuses nothing fails the check, so this list only shrinks.",
+  "allow": []
+}
