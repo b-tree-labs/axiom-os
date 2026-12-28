@@ -1,0 +1,30 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+#
+# The Axiom check, on every push and pull request. Written by `axi ext init` and
+# `axi data kit-init`; an existing repository copies this file to
+# .github/workflows/axiom-check.yml. It runs `axi ext lint` for an extension and
+# `axi data kit-check --static-only` for a data kit, and fails on an error, so a
+# problem (a command named for a platform command, a bad manifest) shows in your
+# own pull request. A warning is printed and does not fail the run.
+name: Axiom check
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axiom-check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axiom-check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: b-tree-labs/axiom-os/actions/ext-check@main
