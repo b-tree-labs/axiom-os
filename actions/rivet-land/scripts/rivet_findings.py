@@ -1,0 +1,148 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+"""A review that says "fix before merge" stops the landing until the code answers it.
+
+GitHub lets nobody request changes on their own pull request, so reviews posted by a person's
+agent arrive as plain comments with a verdict in words. GitHub does not count those, and a
+pull request with a known defect could land on green.
+
+Each reviewer's newest verdict counts. A blocking one is answered, with nobody asked, by:
+
+* a newer review from the same person whose verdict passes,
+* a newer passing review from anyone that links the finding, for one that needed no change to the
+  code it names (the review was wrong, or a test was missing), or
+* a change to the code it names. The pull request's own patch is compared with the patch that
+  was reviewed, so merging or rebasing onto the base answers nothing. A review that names no
+  file is answered by any change to the patch.
+
+Only people who can write to the repository count, both ways. Standard library only.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Callable, Iterable, Mapping
+from dataclasses import dataclass
+
+_WRITERS = {"OWNER", "MEMBER", "COLLABORATOR"}
+_VERDICT = re.compile(r"\bverdict\b[^\w\n]*(?:is\b[^\w\n]*)?([^\n]{2,160})", re.I)
+#: A verdict stands at the top of a review; the word further down is prose.
+_TOP = 1500
+_BLOCKS = re.compile(
+    r"\bblock(?:s|ed|ing|er)?\b|\b(?:fix|change|changes|fixes)\b[^.;,]{0,30}\bbefore\b|\b(?:do not|don't|not ready to|cannot|can't) "
+    r"(?:merge|land|ship)\b|\bneeds? (?:changes|fixes|work|a fix)\b|\b(?:request(?:ing)? changes|changes requested)\b", re.I)
+_PASSES = re.compile(
+    r"\bapproved?\b|\bwould merge\b|\b(?:good|ok|okay|ready|safe|fine) to (?:go|merge|land|ship)\b|\bfine\b|\blgtm\b|"
+    r"\blooks good\b|\bclean\b|\b(?:nothing|no)\b[^.;,]{0,30}\b(?:block|fix|change)", re.I)
+#: An opening line counts as a verdict only when it starts like one.
+_OPENING = re.compile(r"(?:fix before merge|block(?:ed)?\b|do not merge|fine with nits|would merge|approved?\b|lgtm\b|clean\b)", re.I)
+_MUST = re.compile(r"\((?:one|two|three|four|five|\d+) must-fix(?:es)?\b", re.I)
+#: The code was passed; only the pull request's words were not.
+_TEXT_ONLY = re.compile(r"\((?:description|title|wording) only\)", re.I)
+_PATH = re.compile(r"[\w@.\-/\[\]()\\]*[\w\])]\.[A-Za-z][A-Za-z0-9]{0,5}\b")
+_HUNK = re.compile(r"^@@ [^@]*@@.*$", re.M)
+
+
+@dataclass(frozen=True)
+class Finding:
+    by: str
+    verdict: str
+    url: str
+    commit: str
+    body: str
+
+
+def _said(body: str) -> str:
+    """The words of the verdict: after "verdict", or the opening line when it is one."""
+    top = (body or "")[:_TOP]
+    found = _VERDICT.search(top)
+    if found:
+        return found.group(1)
+    opening = next((line for line in top.splitlines() if line.strip(" #*_>")), "")
+    opening = re.sub(r"^[\s#*_>]*(?:review\s*:\s*)?[\s*_]*", "", opening, flags=re.I)
+    return opening if _OPENING.match(opening) else ""
+
+
+def verdict(body: str) -> str:
+    """``block``, ``pass``, or empty when the review states no verdict that can be read."""
+    said = re.sub(r"[*_`]+", "", _said(body))
+    if not said or _TEXT_ONLY.search(said):
+        return "pass" if said else ""
+    # The first clause is the verdict and the rest explains it: "fine with nits (one gap before ...)".
+    first = re.split(r"[(.;]|\s[\u2014\u2013-]\s", said, maxsplit=1)[0]
+    if _MUST.search(said):
+        return "block"
+    if re.search(r"\b(?:nothing|no)\b[^,]{0,30}\b(?:block|fix|change)", first, re.I):
+        return "pass"
+    return "block" if _BLOCKS.search(first) else "pass" if _PASSES.search(first) else ""
+
+
+def _links(body: str, url: str) -> bool:
+    return bool(url) and re.search(re.escape(url) + r"(?!\w)", body) is not None
+
+
+def newest(reviews: Iterable[Mapping]) -> list[Finding]:
+    """The blocking reviews that are their author's newest word."""
+    latest: dict[str, Finding | None] = {}
+    for review in sorted(reviews, key=lambda r: str(r.get("submitted_at") or "")):
+        who = str((review.get("user") or {}).get("login") or "")
+        if not who or str(review.get("author_association") or "").upper() not in _WRITERS:
+            continue
+        body, state = str(review.get("body") or ""), str(review.get("state") or "").upper()
+        said = "pass" if state == "APPROVED" else verdict(body)
+        if said == "pass":
+            latest[who] = None
+            latest = {by: None if found and _links(body, found.url) else found for by, found in latest.items()}
+        elif said == "block":
+            words = _said(body)
+            latest[who] = Finding(who, re.sub(r"[*_`]+", "", words).strip(" .:-")[:80], str(review.get("html_url") or ""),
+                                  str(review.get("commit_id") or ""), body)
+    return [finding for finding in latest.values() if finding]
+
+
+def named(body: str, files: Iterable[str]) -> set[str]:
+    """The files of a pull request that a review names, by path or by name."""
+    words = {word.replace("\\", "").strip("()./") for word in _PATH.findall(body)}
+    return {path for path in files if any(path == w or path.endswith("/" + w) for w in words)}
+
+
+def _patches(files: object) -> dict[str, str] | None:
+    """Each file's patch without line numbers, which move when the base does."""
+    if not isinstance(files, list):
+        return None
+    return {str(f.get("filename")): _HUNK.sub("@@", str(f.get("patch") or f.get("sha") or "")) for f in files}
+
+
+def answered(finding: Finding, before: Mapping[str, str], now: Mapping[str, str]) -> bool:
+    changed = {path for path in before.keys() | now.keys() if before.get(path) != now.get(path)}
+    about = named(finding.body, before.keys() | now.keys())
+    return bool(changed & about) if about else bool(changed)
+
+
+def outstanding(read: Callable[[str], object], repo: str, number: int, base: str, head: str) -> tuple[list[Finding], bool]:
+    """Findings nothing has answered yet, and whether everything could be read."""
+    reviews = read(f"repos/{repo}/pulls/{number}/reviews?per_page=100")
+    if not isinstance(reviews, list):
+        return [], False
+    left: list[Finding] = []
+    now: dict[str, str] | None = None
+    for finding in newest(reviews):
+        if finding.commit == head or not finding.commit:
+            left.append(finding)
+            continue
+        if now is None:
+            now = _patches(read(f"repos/{repo}/pulls/{number}/files?per_page=100"))
+        seen = read(f"repos/{repo}/compare/{base}...{finding.commit}")
+        before = _patches(seen.get("files")) if isinstance(seen, Mapping) else None
+        # What cannot be compared (a commit that is gone) is not called fixed.
+        if now is None or before is None or not answered(finding, before, now):
+            left.append(finding)
+    return left, True
+
+
+def reason(findings: list[Finding]) -> str:
+    first = findings[0]
+    more = f" (and {len(findings) - 1} more)" if len(findings) > 1 else ""
+    return (f"@{first.by}'s review says \"{first.verdict}\"{more}: {first.url}. It lands once the code it names "
+            "changes and the checks pass, or a newer passing review links it")

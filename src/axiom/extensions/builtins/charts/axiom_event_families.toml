@@ -1,0 +1,63 @@
+# Copyright (c) 2026 The University of Texas at Austin
+# Copyright (c) 2026 B-Tree Labs
+# SPDX-License-Identifier: Apache-2.0
+
+# The event families Axiom itself owns (ADR-20261204-1923 D1: the id is <owner>.<name>, here the
+# owner is `axiom`). Read by event_families.core_families() and registered ahead of every extension
+# family, so the first registered family is the platform's own and nothing is shaped to a consumer.
+#
+# axiom.node_events (ADR-20261204-1902 D8): what happens TO a node, from records Axiom already
+# keeps, drawn on that node's charts. The source is charts/node_events.py, a derived source that
+# answers the gold-view contract without a migration. A kind appears here only if a ledger records
+# it; "the node was serving normally" is not a kind, because no ledger records an uptime interval.
+
+[[timeline_events.families]]
+id = "axiom.node_events"
+title = "Node events"
+source = "axiom.node_events"
+visibility = "shown"
+
+[timeline_events.families.roles]
+update_applied = "transition"
+update_rolled_back = "fault"
+update_not_applied = "notable"
+slot_switched = "transition"
+slot_rolled_back = "fault"
+slot_refused = "notable"
+restart_planned = "transition"
+restart_after_unclean_stop = "fault"
+node_boot = "notable"
+service_stopped_planned = "transition"
+service_stopped = "notable"
+maintenance_window = "notable"
+main_reverted = "fault"
+
+[timeline_events.families.labels]
+update_applied = "Updated"
+update_rolled_back = "Update rolled back"
+update_not_applied = "Update not applied"
+slot_switched = "Switched to the new release"
+slot_rolled_back = "Switch rolled back"
+slot_refused = "Switch refused"
+restart_planned = "Restarted (planned)"
+restart_after_unclean_stop = "Restarted after an unclean stop"
+node_boot = "Node booted"
+service_stopped_planned = "Service stopped (planned)"
+service_stopped = "Service stopped on purpose"
+maintenance_window = "Maintenance window"
+main_reverted = "Main reverted"
+
+[timeline_events.families.notes]
+update_applied = "A new release was switched in and passed its post-switch checks (the update log)."
+update_rolled_back = "A release was switched in, failed its checks, and the previous one was restored (the update log)."
+update_not_applied = "An update was tried and changed nothing on the node: it failed its checks before the switch, could not install, or had no room (the update log)."
+slot_switched = "Traffic moved to the new blue/green slot after its smoke journeys passed, before and after (the switch record)."
+slot_rolled_back = "Traffic moved to the new slot, its smoke journeys then failed, and the previous slot serves again (the switch record)."
+slot_refused = "A smoke journey failed in the idle slot, so traffic never moved (the switch record)."
+restart_planned = "The machine restarted after a clean stop, and a deploy or an open maintenance window explains it."
+restart_after_unclean_stop = "The machine restarted and nothing recorded a clean stop before it: a crash or a power loss (the boot ledger)."
+node_boot = "The machine booted after a clean stop, with no deploy or maintenance window to explain it, or it is the first boot the ledger saw."
+service_stopped_planned = "A supervised service was stopped on purpose, within minutes of a deploy or inside a maintenance window."
+service_stopped = "A supervised service was stopped on purpose (SIGTERM); nothing recorded why."
+maintenance_window = "Someone declared work on this node, with an owner, a scope and an expected end; it blocks deploys until closed (the node window record)."
+main_reverted = "RIVET reverted a commit that broke main (the decision ledger)."

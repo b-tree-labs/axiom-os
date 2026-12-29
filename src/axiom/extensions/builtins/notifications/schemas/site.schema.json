@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://axiom.btreelabs.ai/schemas/notices-site.schema.json",
+  "title": "A tenant's notices file (prd-notices NT-CF-3, NT-CF-4)",
+  "description": "What one site decides about its notices: brand overlay, sender, people and recipients by role, on-call, watchers, schedule, urgency thresholds per kind and opt-outs. Every key is optional; an empty or missing file is the defaults (prd-notices section 10). Unknown keys are refused. The notice home is not declared here: it is in the deployment topology (NT-TN-6). Check a file with `axi notifications check`. Times: every instant is UTC; a wall-clock time and zone configured here (cold_start, working_hours, handover, in each person's timezone) is turned into the UTC instant where it is used, and the zone is kept only to schedule and to show. What a person reads shows local time with its zone abbreviation, then UTC in parentheses: \"Tue Dec 15, 9:30 AM CST (15:30 UTC)\". An opt_out until date is a UTC date, inclusive.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "brand": {
+      "description": "The site's brand layer, over the domain product and Axiom (NT-SN-2). Each field optional; an unusable value keeps the layer below and `check` says why.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {"type": "string", "minLength": 1, "maxLength": 200},
+        "accent": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "#rrggbb; must read under white button text (NT-SN-6)"},
+        "accent_dark": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$", "description": "#rrggbb for the dark theme; derived from accent when omitted"},
+        "wordmark": {"type": "string", "minLength": 1, "description": "an https URL of the wordmark image"},
+        "wordmark_alt": {"type": "string", "minLength": 1, "maxLength": 200},
+        "footer": {"type": "string", "minLength": 1, "maxLength": 400},
+        "support_contact": {"type": "string", "minLength": 1, "description": "an email address or an http(s) URL"}
+      }
+    },
+    "sender": {
+      "description": "Who the tenant's messages come from (NT-SN-4). There is no node default sender: without an address the Axiom base applies.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "address": {"type": "string", "minLength": 3, "description": "the From address, on the site's own verified subdomain"},
+        "display": {"type": "string", "minLength": 1, "maxLength": 200, "description": "the From name; derived from the brand name when omitted (NT-SN-1)"},
+        "reply_to": {"type": "string", "minLength": 3, "description": "the Reply-To address, an inbox HERALD reads"}
+      }
+    },
+    "people": {
+      "description": "People and what belongs to each of them: time zone, working hours, quiet days (NT-TN-15).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id"],
+        "properties": {
+          "id": {"$ref": "#/$defs/principal"},
+          "timezone": {"type": "string", "minLength": 1, "description": "an IANA time zone; UTC when omitted"},
+          "working_hours": {"type": "string", "pattern": "^[0-2][0-9]:[0-5][0-9]-[0-2][0-9]:[0-5][0-9]$", "description": "HH:MM-HH:MM in the person's time zone"},
+          "quiet_days": {"type": "array", "items": {"$ref": "#/$defs/weekday"}, "uniqueItems": true}
+        }
+      }
+    },
+    "recipients": {
+      "description": "Who holds each role. Nobody receives everything by default.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "people"],
+        "properties": {
+          "role": {"$ref": "#/$defs/role"},
+          "people": {"type": "array", "items": {"$ref": "#/$defs/principal"}, "minItems": 1, "uniqueItems": true}
+        }
+      }
+    },
+    "on_call": {
+      "description": "A role's on-call rotation (NT-OC-1).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role", "rotation"],
+        "properties": {
+          "role": {"$ref": "#/$defs/role"},
+          "rotation": {"type": "array", "items": {"$ref": "#/$defs/principal"}, "minItems": 1},
+          "handover": {"$ref": "#/$defs/slot"}
+        }
+      }
+    },
+    "watchers": {
+      "description": "Read-only recipients scoped to named subjects (NT-TN-21).",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["people", "subjects"],
+        "properties": {
+          "people": {"type": "array", "items": {"$ref": "#/$defs/principal"}, "minItems": 1},
+          "subjects": {"type": "array", "items": {"type": "string", "minLength": 1}, "minItems": 1}
+        }
+      }
+    },
+    "schedule": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "digest": {"enum": ["weekly", "off"], "description": "weekly (the default) or off; never daily"},
+        "cold_start": {"$ref": "#/$defs/slot", "description": "wall-clock weekday and time in each person's own time zone, Tue 09:30 by default; used as the UTC instant it names each week, so it stays 9:30 local across a daylight-saving change"}
+      }
+    },
+    "urgency": {
+      "description": "Per-kind urgency thresholds, within the kind's bounds (NT-CF-5, NT-OC-6). Keyed by kind, `feed_stale` or `area.feed_stale`.",
+      "type": "object",
+      "propertyNames": {"pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)?$"},
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "urgent_after": {"$ref": "#/$defs/duration"}
+        }
+      }
+    },
+    "opt_out": {
+      "description": "Kinds the site does not want, until a date or for good.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind"],
+        "properties": {
+          "kind": {"type": "string", "pattern": "^[a-z0-9_-]+(\\.[a-z0-9_-]+)?$"},
+          "until": {"type": "string", "format": "date", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"}
+        }
+      }
+    }
+  },
+  "$defs": {
+    "principal": {"type": "string", "pattern": "^@[A-Za-z0-9_.\\-]+(:[A-Za-z0-9_.\\-]+)?$"},
+    "role": {"type": "string", "pattern": "^[a-z0-9][a-z0-9_.\\-]*$"},
+    "weekday": {"enum": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]},
+    "slot": {"type": "string", "pattern": "^(Mon|Tue|Wed|Thu|Fri|Sat|Sun) [0-2][0-9]:[0-5][0-9]$"},
+    "duration": {"type": "string", "pattern": "^[1-9][0-9]*(m|h|d)$", "description": "minutes, hours or days: 30m, 120h, 5d"}
+  }
+}
