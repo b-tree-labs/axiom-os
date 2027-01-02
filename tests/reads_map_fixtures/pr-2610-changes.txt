@@ -1,0 +1,7 @@
+M	docs/specs/spec-model-routing.md
+M	src/axiom/extensions/builtins/chat/attachments.py
+M	src/axiom/extensions/builtins/chat/tools_ext/read_file.py
+M	src/axiom/llm/provenance.py
+M	src/axiom/rag/ingest.py
+M	src/axiom/rag/personal.py
+A	tests/routing/test_enclave_paths.py

@@ -1,0 +1,139 @@
+name: "RIVET repair"
+description: >-
+  Finds out why a pull request is red, repairs what is worth repairing, and remembers what
+  became of it in Axiom memory. Runs apart from the landing pass, which starts it, so a slow
+  repair holds up no landing. It lands nothing. See "Repairs in their own job" in
+  ../rivet-land/README.md.
+author: "B-Tree Labs"
+
+inputs:
+  owner:
+    description: "GitHub login of the owner, as in rivet-land. The first of a list is accountable for the memory."
+    required: true
+  app-id:
+    description: "RIVET GitHub App id (vars.RIVET_APP_ID)."
+    required: true
+  app-private-key:
+    description: "RIVET GitHub App private key. It also derives the key that signs the memory."
+    required: true
+  openrouter-api-key:
+    description: "The model's key. Empty: nothing is diagnosed or repaired by a model."
+    required: false
+    default: ""
+  kill-switch:
+    description: '"1" stops everything. Pass vars.AXIOM_LANDER_KILL.'
+    required: false
+    default: ""
+  config:
+    description: "Path to the repo's RIVET config, relative to the repo root."
+    required: false
+    default: ".axiom/release-lander.toml"
+  axiom-version:
+    description: "Pinned axiom-os-lm release installed from PyPI."
+    required: false
+    default: "0.70.70"
+  python-version:
+    description: "Python used to run RIVET."
+    required: false
+    default: "3.11"
+  fixer-model:
+    description: "OpenRouter model id."
+    required: false
+    default: "z-ai/glm-5.3"
+  fixer-routing-tier:
+    description: "Data tier this provider is cleared for, as in rivet-land."
+    required: false
+    default: "public"
+
+runs:
+  using: composite
+  steps:
+    - name: Name this repository for the App token
+      id: repo
+      if: inputs.kill-switch != '1'
+      shell: bash
+      run: echo "name=${GITHUB_REPOSITORY#*/}" >> "$GITHUB_OUTPUT"
+
+    - name: Mint the RIVET App token
+      id: app
+      if: inputs.kill-switch != '1'
+      uses: actions/create-github-app-token@64ab729a6294000f5aa4a4bc0b73d1f32bc45510 # v3.3.0
+      with:
+        app-id: ${{ inputs.app-id }}
+        private-key: ${{ inputs.app-private-key }}
+        owner: ${{ github.repository_owner }}
+        repositories: ${{ steps.repo.outputs.name }}
+
+    - name: Set up Python
+      if: inputs.kill-switch != '1'
+      uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+      with:
+        python-version: ${{ inputs.python-version }}
+
+    - name: Install axiom-os-lm
+      if: inputs.kill-switch != '1'
+      shell: bash
+      env:
+        AXIOM_OS_LM_VERSION: ${{ inputs.axiom-version }}
+        UV_VERSION: "0.13.15"
+      run: |
+        set -euo pipefail
+        if python -c "import importlib.metadata as m,sys; sys.exit(0 if m.version('axiom-os-lm')==sys.argv[1] else 1)" "${AXIOM_OS_LM_VERSION}"; then
+          echo "axiom-os-lm ${AXIOM_OS_LM_VERSION} already installed"
+        else
+          # --no-compile: pip would byte-compile every file of 50 packages, about 35 s, for a
+          # process that runs once and imports few of them.
+          # uv fetches the packages at once: seconds, where pip took about 45. pip is the way back.
+          { python -m pip install --quiet --disable-pip-version-check --no-compile "uv==${UV_VERSION}" &&
+              python -m uv pip install --python "$(command -v python)" "axiom-os-lm==${AXIOM_OS_LM_VERSION}"; } ||
+            python -m pip install --disable-pip-version-check --no-compile "axiom-os-lm==${AXIOM_OS_LM_VERSION}"
+        fi
+
+    # The App's key stays in this step. The repair step may run a pull request's own tests.
+    - name: Derive the memory's signing key
+      id: memory
+      if: inputs.kill-switch != '1'
+      shell: bash
+      env:
+        APP_PRIVATE_KEY: ${{ inputs.app-private-key }}
+      run: python "${{ github.action_path }}/../rivet-land/scripts/rivet_memory.py"
+
+    - name: Configure the model
+      id: fixer
+      if: inputs.kill-switch != '1' && inputs.openrouter-api-key != ''
+      shell: bash
+      env:
+        MODEL: ${{ inputs.fixer-model }}
+        TIER: ${{ inputs.fixer-routing-tier }}
+      run: |
+        set -euo pipefail
+        dir="${RUNNER_TEMP}/rivet-llm"
+        mkdir -p "$dir"
+        cat > "$dir/llm-providers.toml" <<EOF
+        [gateway]
+        format = "openai"
+
+        [[gateway.providers]]
+        name = "rivet-fixer"
+        endpoint = "https://openrouter.ai/api/v1"
+        model = "${MODEL}"
+        api_key_env = "OPENROUTER_API_KEY"
+        priority = 1
+        routing_tier = "${TIER}"
+        use_for = ["release_fix"]
+        EOF
+        echo "config_dir=$dir" >> "$GITHUB_OUTPUT"
+
+    - name: Diagnose and repair
+      if: inputs.kill-switch != '1' && inputs.openrouter-api-key != ''
+      shell: bash
+      env:
+        GH_TOKEN: ${{ steps.app.outputs.token }}
+        REPO: ${{ github.repository }}
+        OWNER: ${{ inputs.owner }}
+        EVENT_NAME: schedule
+        RIVET_CONFIG: ${{ inputs.config }}
+        RIVET_MEMORY_KEY: ${{ steps.memory.outputs.seed }}
+        OPENROUTER_API_KEY: ${{ inputs.openrouter-api-key }}
+        AXIOM_RIVET_LLM_CONFIG: ${{ steps.fixer.outputs.config_dir }}
+      run: python "${{ github.action_path }}/../rivet-land/scripts/rivet_repair.py"

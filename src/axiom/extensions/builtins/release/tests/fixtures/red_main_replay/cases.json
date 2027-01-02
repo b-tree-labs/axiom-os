@@ -1,0 +1,528 @@
+{
+ "about": "Synthetic copies of thirteen times main went red: nine where a person was asked and four that were reverted. Commit ids are shortened and padded, file and test names are kept only where a rule reads them. Each test's truth is a rule over the pull requests present: has (fails when all are in), one_of (fails when exactly one is in), always, never.",
+ "cases": [
+  {
+   "issue": 2752,
+   "group": "asked",
+   "then": "asked: 5 landings since green, ambiguous",
+   "green": "5cfd67560",
+   "judged": "0314b4e628",
+   "landings": [
+    {
+     "pull": 2739,
+     "sha": "00ab6dd776",
+     "files": [
+      "src/app/part_2739.py"
+     ]
+    },
+    {
+     "pull": 2738,
+     "sha": "aedad71566",
+     "files": [
+      "src/axiom/infra/db.py"
+     ]
+    },
+    {
+     "pull": 2736,
+     "sha": "85b1d5c616",
+     "files": [
+      "src/app/part_2736.py"
+     ]
+    },
+    {
+     "pull": 2730,
+     "sha": "153686159d",
+     "files": [
+      "src/app/part_2730.py"
+     ]
+    },
+    {
+     "pull": 2729,
+     "sha": "0314b4e628",
+     "files": [
+      "src/app/part_2729.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/infra/test_signals_v.py::test_sv2": {
+     "has": [
+      2738
+     ]
+    },
+    "tests/infra/test_signals_v.py::test_sv4": {
+     "has": [
+      2738
+     ]
+    },
+    "tests/infra/test_signals_m.py::test_tm4": {
+     "has": [
+      2738
+     ]
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2738
+    ]
+   }
+  },
+  {
+   "issue": 2642,
+   "group": "asked",
+   "then": "asked: 3 landings since green, ambiguous",
+   "green": "6f6b0ff70",
+   "judged": "405e1ecd4f",
+   "landings": [
+    {
+     "pull": 2630,
+     "sha": "13f5ffc345",
+     "files": [
+      "src/app/part_2630.py"
+     ]
+    },
+    {
+     "pull": 2638,
+     "sha": "236cf75c2e",
+     "files": [
+      "src/axiom/extensions/builtins/hygiene/worktree_disposition.py"
+     ]
+    },
+    {
+     "pull": 2629,
+     "sha": "405e1ecd4f",
+     "files": [
+      "src/app/part_2629.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/infra/test_brand_migration.py::TestTheGuard::test_the_tree_carries_no_unexempted_consumer_name": {
+     "has": [
+      2638
+     ]
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2638
+    ]
+   }
+  },
+  {
+   "issue": 2626,
+   "group": "asked",
+   "then": "asked: 7 landings since green, ambiguous",
+   "green": "0edcde593",
+   "judged": "2d7b2a6ea6",
+   "landings": [
+    {
+     "pull": 2606,
+     "sha": "7f1396fe13",
+     "files": [
+      "src/app/part_2606.py"
+     ]
+    },
+    {
+     "pull": 2616,
+     "sha": "187833aa7f",
+     "files": [
+      "src/app/part_2616.py"
+     ]
+    },
+    {
+     "pull": 2609,
+     "sha": "b3c5f08622",
+     "files": [
+      "src/app/part_2609.py"
+     ]
+    },
+    {
+     "pull": 2607,
+     "sha": "f6568f33dd",
+     "files": [
+      "src/app/part_2607.py"
+     ]
+    },
+    {
+     "pull": 2622,
+     "sha": "e7bb96138b",
+     "files": [
+      "src/app/part_2622.py"
+     ]
+    },
+    {
+     "pull": 2617,
+     "sha": "827dd6e03a",
+     "files": [
+      "src/app/part_2617.py"
+     ]
+    },
+    {
+     "pull": 2610,
+     "sha": "2d7b2a6ea6",
+     "files": [
+      "src/app/part_2610.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/routing_acceptance/test_p0.py::test_p0_5_a1_every_setting_that_is_read_or_shown_has_a_default": {
+     "has": [
+      2609
+     ]
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2609
+    ]
+   }
+  },
+  {
+   "issue": 2633,
+   "group": "asked",
+   "then": "asked: 4 landings since green, ambiguous",
+   "green": "aeefd5444",
+   "judged": "e8dd17abdb",
+   "landings": [
+    {
+     "pull": 2628,
+     "sha": "b388e3f40a",
+     "files": [
+      "src/app/part_2628.py"
+     ]
+    },
+    {
+     "pull": 2625,
+     "sha": "17360696e5",
+     "files": [
+      "src/app/part_2625.py"
+     ]
+    },
+    {
+     "pull": 2605,
+     "sha": "cd84964b60",
+     "files": [
+      "src/app/part_2605.py"
+     ]
+    },
+    {
+     "pull": 2624,
+     "sha": "e8dd17abdb",
+     "files": [
+      "src/app/part_2624.py"
+     ]
+    }
+   ],
+   "tests": {
+    "src/axiom/extensions/builtins/chat/tests/test_chat_expose.py::test_the_listing_skills_return_names_and_states_never_secret_fields": {
+     "has": [
+      2605
+     ]
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2605
+    ]
+   }
+  },
+  {
+   "issue": 2854,
+   "group": "asked",
+   "then": "asked: no failing test touches the merge",
+   "green": "38604d520",
+   "judged": "5fcc38f42c",
+   "landings": [
+    {
+     "pull": 2843,
+     "sha": "5fcc38f42c",
+     "files": [
+      "src/app/part_2843.py"
+     ]
+    }
+   ],
+   "tests": {
+    "src/axiom/extensions/builtins/video/tests/test_clips.py::test_a_clip_is_kept": {
+     "always": true
+    },
+    "src/axiom/extensions/builtins/video/tests/test_clips.py::test_a_clip_is_listed": {
+     "always": true
+    }
+   },
+   "now": {
+    "action": "not_ours",
+    "reverts": []
+   }
+  },
+  {
+   "issue": 2597,
+   "group": "asked",
+   "then": "asked: no failing test touches the merge",
+   "green": "8a9988113",
+   "judged": "db3d9e781b",
+   "landings": [
+    {
+     "pull": 2595,
+     "sha": "db3d9e781b",
+     "files": [
+      "src/axiom/extensions/builtins/mail/call.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/test_mvp_02.py::test_mvp_02_a5_every_capability_chat_offers_is_an_mcp_tool": {
+     "has": [
+      2595
+     ]
+    },
+    "tests/test_chain_level_claims_ratchet.py::test_an_extension_with_no_debt_claims_level_b": {
+     "has": [
+      2595
+     ]
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2595
+    ]
+   }
+  },
+  {
+   "issue": 2664,
+   "group": "asked",
+   "then": "asked: no test named (the re-run listed no failed job)",
+   "green": "aeefd5445",
+   "judged": "73b103f21f",
+   "landings": [
+    {
+     "pull": 2621,
+     "sha": "73b103f21f",
+     "files": [
+      "src/app/part_2621.py"
+     ]
+    }
+   ],
+   "tests": {
+    "src/axiom/extensions/builtins/daq/tests/test_one_step_sends_what_it_read.py::test_a_face_that_says_wait_ends_the_step_after_one_try": {
+     "never": true
+    }
+   },
+   "latest_attempt": "no_failed_job",
+   "now": {
+    "action": "wait",
+    "reverts": []
+   }
+  },
+  {
+   "issue": 2534,
+   "group": "asked",
+   "then": "asked: the job logs could not be read",
+   "green": "18f21334f7",
+   "judged": "18f21334f8",
+   "assumed": "The cause was never established: the logs are gone. A docs-only merge is taken not to have caused it.",
+   "landings": [
+    {
+     "pull": 2505,
+     "sha": "18f21334f8",
+     "files": [
+      "docs/prds/prd-example.md"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/test_example.py::test_named_only_by_the_junit_report": {
+     "always": true
+    }
+   },
+   "evidence": "junit",
+   "now": {
+    "action": "not_ours",
+    "reverts": []
+   }
+  },
+  {
+   "issue": 2648,
+   "group": "asked",
+   "then": "asked: the red commit is itself a revert",
+   "green": "acb2bc0947",
+   "judged": "563866f531",
+   "landings": [
+    {
+     "pull": 2619,
+     "sha": "86c733e0a0",
+     "files": [
+      "src/axiom/infra/schema.py"
+     ],
+     "run": "failure"
+    },
+    {
+     "pull": 2644,
+     "sha": "9767fea9b",
+     "files": [
+      "src/app/part_2644.py"
+     ]
+    },
+    {
+     "sha": "563866f531",
+     "files": [
+      "src/axiom/infra/schema.py"
+     ],
+     "reverts": 2619
+    }
+   ],
+   "tests": {
+    "tests/test_schema_drift.py::test_schema_matches": {
+     "one_of": [
+      2619,
+      2644
+     ]
+    },
+    "tests/test_layers.py::test_L6_gold_ddl_alone": {
+     "always": true
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     "563866f531"
+    ]
+   }
+  },
+  {
+   "issue": 2645,
+   "group": "automatic",
+   "then": "reverted #2619 after its repair #2644 had landed, which made #2648",
+   "green": "acb2bc0947",
+   "judged": "86c733e0a0",
+   "landings": [
+    {
+     "pull": 2619,
+     "sha": "86c733e0a0",
+     "files": [
+      "src/axiom/infra/schema.py",
+      "tests/test_schema_drift.py"
+     ]
+    },
+    {
+     "pull": 2644,
+     "sha": "9767fea9b",
+     "files": [
+      "src/app/part_2644.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/test_schema_drift.py::test_schema_matches": {
+     "one_of": [
+      2619,
+      2644
+     ]
+    }
+   },
+   "now": {
+    "action": "wait",
+    "reverts": []
+   }
+  },
+  {
+   "issue": 2666,
+   "group": "automatic",
+   "then": "reverted #2656",
+   "green": "73b103f21f",
+   "judged": "2d575c473f",
+   "landings": [
+    {
+     "pull": 2656,
+     "sha": "2d575c473f",
+     "files": [
+      "src/axiom/memory/fragment_index.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/test_no_sqlite_at_runtime.py::test_no_module_opens_sqlite": {
+     "has": [
+      2656
+     ]
+    }
+   },
+   "names": "src/axiom/memory/fragment_index.py",
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2656
+    ],
+    "probe_runs": 0
+   }
+  },
+  {
+   "issue": 2815,
+   "group": "automatic",
+   "then": "reverted #2773",
+   "green": "b961b98b5b",
+   "judged": "b961b98b5c",
+   "landings": [
+    {
+     "pull": 2773,
+     "sha": "b961b98b5c",
+     "files": [
+      "docs/assets/example.png"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/test_mirror.py::test_the_mirror_carries_no_unlisted_file": {
+     "has": [
+      2773
+     ]
+    }
+   },
+   "names": "docs/assets/example.png",
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2773
+    ],
+    "probe_runs": 0
+   }
+  },
+  {
+   "issue": 2921,
+   "group": "automatic",
+   "then": "reverted #2912",
+   "green": "e5e246dab4",
+   "judged": "e5e246dab5",
+   "landings": [
+    {
+     "pull": 2912,
+     "sha": "e5e246dab5",
+     "files": [
+      "src/axiom/extensions/builtins/chat/migrations/versions/0004_example.py",
+      "tests/test_chat_store.py"
+     ]
+    }
+   ],
+   "tests": {
+    "tests/test_chat_store.py::test_the_store_keeps_a_turn": {
+     "has": [
+      2912
+     ]
+    }
+   },
+   "now": {
+    "action": "revert",
+    "reverts": [
+     2912
+    ],
+    "probe_runs": 0
+   }
+  }
+ ]
+}
